@@ -88,7 +88,19 @@ git clone <repository-url>
 cd <project-folder>
 ```
 
-Open the project in your IDE, add the JavaFX SDK to the project libraries, and configure your Supabase connection details. Full build and run steps will be added here as the UI and database layers are finished.
+Open the project in your IDE and add the JavaFX SDK to the project libraries. The database connection can be checked on its own while the UI and persistence code are in development.
+
+### Configure and check the database connection
+
+1. In the Supabase dashboard, open **Connect** and select **Session pooler**. Copy the host and database user from the displayed connection details. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
+2. From the project root, copy `.env.example` to `.env` if you haven't created it yet. Fill in `DB_URL`, `DB_USER`, and `DB_PASSWORD` using the example format. Keep the database password in `DB_PASSWORD` and keep `.env` local. The file uses Java properties syntax. Exported environment variables take precedence.
+3. From the project root, run the read-only connection check. It uses the PostgreSQL JDBC JAR in `lib/` and doesn't need JavaFX.
+
+   ```sh
+   java -cp 'lib/*' core/model/Database.java
+   ```
+
+   A successful check prints `PostgreSQL connection OK.`. In application code, use `Database.connect()` inside a try-with-resources block to close the connection after use.
 
 ## Team
 
