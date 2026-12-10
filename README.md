@@ -110,7 +110,7 @@ Open the project in your IDE and add the JavaFX SDK to the project libraries. Th
 | Eman Ahmed Suliman | SIT-ST-2029-00031 | `Student.java`: student accounts and dorm details |
 | Natnael Dessalegn Eba | SIT-ST-2029-00091 | `Staff.java`: staff accounts and retrieval approval rights |
 | Elias Mengie Nigatie | SIT-ST-2029-00045 | `LostItem.java` and `FoundItem.java`: lost and found item types |
-| Eyosyas Guush Gebreweld | SIT-ST-2029-00123 | | 
+| Eyosyas Guush Gebreweld | SIT-ST-2029-00123 | Backend developer. Implemented the shared `User` model and its field validation, and configured and documented the Supabase PostgreSQL connection via JDBC. |
 
 ## Course
 
