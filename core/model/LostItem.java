@@ -87,7 +87,8 @@ public class LostItem extends Item {
     @Override
     public String getStatusSummary() {
         String prefix = isUrgent ? "[URGENT] " : "";
-        return prefix + "Last seen at " + getLocation()
+        String status = isResolved() ? "Resolved" : "Open";
+        return prefix + "Status: " + status + " | Last seen at " + getLocation()
                 + " around " + lastSeenTime
                 + " | Contact: " + getReporterContactInfo();
     }

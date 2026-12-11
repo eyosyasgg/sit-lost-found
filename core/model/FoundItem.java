@@ -97,7 +97,8 @@ public class FoundItem extends Item {
 
     @Override
     public String getStatusSummary() {
-        return "Found at " + getLocation()
+        String status = isResolved() ? "Resolved" : "Open";
+        return "Status: " + status + " | Found at " + getLocation()
                 + " | Currently held: " + dropoffLocation
                 + (requiresVerification() ? " | Verification required" : "");
     }
