@@ -1,10 +1,9 @@
 package core.model;
 
-import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
-public abstract class User {
+public class User {
     private final String id;
     private String fullName;
     private String email;
@@ -14,25 +13,14 @@ public abstract class User {
     
     public User(String fullName, String email,
                 String passwordHashString, String phoneNumber, String telegramTag) {
-        this(UUID.randomUUID().toString(), fullName, email,
-                passwordHashString, phoneNumber, telegramTag);
-    }
-
-    // Reconstruction constructor: keeps the saved id
-    protected User(String id, String fullName, String email,
-                   String passwordHashString, String phoneNumber, String telegramTag) {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("User id is required.");
-        }
-        this.id = id.trim();
+        
+        this.id = UUID.randomUUID().toString();
         setFullName(fullName);
         setEmail(email);
         setPasswordHashString(passwordHashString);
         setPhoneNumber(phoneNumber);
         setTelegramTag(telegramTag);
     }
-
-    public abstract String getDisplayBadge();
 
     public String getId() {
         return id;
@@ -70,7 +58,7 @@ public abstract class User {
         if (email == null || email.isBlank() || !email.contains("@")) {
             throw new IllegalArgumentException("A valid email is required.");
         }
-        this.email = email.trim().toLowerCase(Locale.ROOT);
+        this.email = email.trim().toLowerCase();
     }
 
     public void setPasswordHashString(String passwordHashString) {
@@ -111,7 +99,6 @@ public abstract class User {
     }
 
     @Override public String toString() {
-        return fullName + " (" + email + ") - " 
-        + getFormattedContactInfo();
+        return fullName + " (" + email + ") - " + getFormattedContactInfo();
     }
 }
