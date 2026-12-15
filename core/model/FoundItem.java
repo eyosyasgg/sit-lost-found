@@ -67,11 +67,9 @@ public class FoundItem extends Item {
         return dropoffLocation;
     }
 
+    /** The drop-off is optional: null or blank resets it to "With finder". */
     public void setDropoffLocation(String dropoffLocation) {
-        if (dropoffLocation == null || dropoffLocation.trim().isEmpty()) {
-            throw new IllegalArgumentException("Drop-off location must not be blank.");
-        }
-        this.dropoffLocation = dropoffLocation.trim();
+        this.dropoffLocation = normalizeDropoff(dropoffLocation);
     }
 
     public String getVerificationQuestion() {
