@@ -44,6 +44,7 @@ public class ReportForm {
 
     // Each editor is built once, so what the user typed is kept when they switch back and forth.
     private Node lostEditor;
+    private Node foundEditor;
 
     /**
      * Builds the form.
@@ -63,6 +64,7 @@ public class ReportForm {
         this.onSave = onSave;
         this.onCancel = onCancel;
         this.lostEditor = null;
+        this.foundEditor = null;
 
         Label heading = new Label("Report an item");
         heading.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
@@ -113,13 +115,10 @@ public class ReportForm {
             }
             editorArea.getChildren().setAll(lostEditor);
         } else {
-            editorArea.getChildren().setAll(placeholder("The Found report editor is not ready yet."));
+            if (foundEditor == null) {
+                foundEditor = new FoundReportForm().build(user, onSave);
+            }
+            editorArea.getChildren().setAll(foundEditor);
         }
-    }
-
-    private static Label placeholder(String message) {
-        Label label = new Label(message);
-        label.setWrapText(true);
-        return label;
     }
 }
