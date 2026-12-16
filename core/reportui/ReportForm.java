@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -41,6 +42,9 @@ public class ReportForm {
     private ComboBox<String> typeBox;
     private VBox editorArea;
 
+    // Each editor is built once, so what the user typed is kept when they switch back and forth.
+    private Node lostEditor;
+
     /**
      * Builds the form.
      *
@@ -58,6 +62,7 @@ public class ReportForm {
         this.user = user;
         this.onSave = onSave;
         this.onCancel = onCancel;
+        this.lostEditor = null;
 
         Label heading = new Label("Report an item");
         heading.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
@@ -102,8 +107,14 @@ public class ReportForm {
 
     /** Replaces the editor area with the editor for the chosen type. */
     private void showEditor() {
-        String name = LOST_CHOICE.equals(typeBox.getValue()) ? "Lost" : "Found";
-        editorArea.getChildren().setAll(placeholder("The " + name + " report editor is not ready yet."));
+        if (LOST_CHOICE.equals(typeBox.getValue())) {
+            if (lostEditor == null) {
+                lostEditor = new LostReportForm().build(user, onSave);
+            }
+            editorArea.getChildren().setAll(lostEditor);
+        } else {
+            editorArea.getChildren().setAll(placeholder("The Found report editor is not ready yet."));
+        }
     }
 
     private static Label placeholder(String message) {
