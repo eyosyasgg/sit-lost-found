@@ -863,3 +863,150 @@ Do not report an unexecuted integration check as successful.
 
 
 End of database setup runbook.
+## 14. Database Troubleshooting
+
+This section helps operators identify connection, authentication,
+schema, permission, and provider configuration problems.
+
+### 14.1 Network and Connection Problems
+
+If the database connection fails, check:
+
+- Database hostname.
+- Port number.
+- Network availability.
+- JDBC URL.
+- SSL configuration.
+
+Run the existing database connection check:
+
+```powershell
+java -cp "lib/*" core/model/Database.java
+```
+
+Expected successful result:
+
+```text
+PostgreSQL connection OK.
+```
+
+This confirms basic JDBC connectivity. It does not verify application permissions.
+
+### 14.2 Authentication Problems
+
+If PostgreSQL rejects the login, check:
+
+- DB_USER is correct.
+- DB_PASSWORD is correct.
+- The database role exists.
+- The role has LOGIN permission.
+- The correct credentials are being used.
+
+Use administrator credentials for administrative operations and `sit_app` credentials for normal application operations.
+
+Never display passwords or include them in troubleshooting output.
+### 14.3 Missing Schema or Tables
+
+Common PostgreSQL errors:
+
+| SQLSTATE | Meaning |
+|---|---|
+| 3F000 | Schema does not exist |
+| 42P01 | Table does not exist |
+| 42703 | Column does not exist |
+| 42704 | Requested object does not exist |
+
+Check whether the schema and tables exist:
+
+```sql
+SELECT
+    to_regnamespace('sit') IS NOT NULL AS schema_exists,
+    to_regclass('sit.app_users') IS NOT NULL AS accounts_exists,
+    to_regclass('sit.reports') IS NOT NULL AS reports_exists;
+```
+
+If an object is missing, check whether the corresponding SQL script was successfully executed.
+
+Preserve this setup order:
+
+1. `01_accounts.sql`
+2. `02_reports.sql`
+3. Create and configure `sit_app`.
+4. `03_runtime_grants.sql`
+5. `04_indexes.sql`
+6. `verify.sql`
+
+### 14.4 Permission Problems
+
+PostgreSQL error `42501` means insufficient privileges.
+
+Run:
+
+```sql
+SELECT
+    has_schema_privilege('sit_app', 'sit', 'USAGE') AS schema_usage,
+    has_table_privilege('sit_app', 'sit.app_users', 'SELECT') AS accounts_read,
+    has_table_privilege('sit_app', 'sit.reports', 'SELECT') AS reports_read,
+    has_column_privilege('sit_app', 'sit.reports', 'resolved', 'UPDATE') AS resolve_permission;
+```
+
+Then execute `sql/verify.sql` to inspect all expected permissions.
+
+If a check fails, inspect role memberships and runtime grants.
+
+Do not solve permission errors by granting administrator privileges or disabling Row-Level Security.
+### 14.5 PostgreSQL Driver Problems
+
+If the JDBC driver cannot be found:
+
+- Confirm the PostgreSQL JDBC JAR exists in `lib/`.
+- Confirm the Java classpath includes `lib/*`.
+- Confirm JDK is installed.
+- Run commands from the project root directory.
+
+Do not replace the shared driver without approval.
+
+### 14.6 Supabase Connection Problems
+
+When using Supabase:
+
+1. Open the project dashboard.
+2. Check database availability.
+3. Open Connect settings.
+4. Verify the hostname and port.
+5. Confirm the correct connection mode.
+6. Check the username and SSL configuration.
+7. Repeat the database connectivity check.
+
+Use the Supabase Session Pooler details documented in Section 7.
+
+Never guess connection details or expose database credentials.
+
+### 14.7 Duplicate Staff Email
+
+The staff provisioning program handles PostgreSQL SQLSTATE `23505`.
+
+The expected message is:
+
+`A staff account with that email already exists.`
+
+Check the email and confirm whether the account was already created.
+
+Never expose password hashes or account records in error messages.
+
+### 14.8 When to Request Help
+
+Contact Eyosyas when:
+
+- A shared database schema appears incorrect.
+- A migration fails unexpectedly.
+- Runtime permission checks fail.
+- Supabase behaves differently from local PostgreSQL.
+- Connection problems continue after checking the provider settings.
+- A proposed repair could affect another team member's work.
+
+Provide the script name, error message, SQLSTATE, database environment, and relevant diagnostic results.
+
+Never share passwords, password hashes, or real user records.
+
+Do not use destructive reset commands to bypass errors.

@@ -415,3 +415,67 @@ SELECT
     actual_result IS NOT DISTINCT FROM expected_result AS passed
 FROM checks
 ORDER BY check_name;
+-- =====================================================
+-- N09: Required Schema Column and Type Verification
+-- =====================================================
+
+WITH expected_columns (
+    table_name,
+    column_name,
+    expected_type
+) AS (
+
+    VALUES
+        ('app_users', 'id', 'text'),
+        ('app_users', 'user_type', 'character varying'),
+        ('app_users', 'full_name', 'character varying'),
+        ('app_users', 'email', 'character varying'),
+        ('app_users', 'password_hash', 'text'),
+        ('app_users', 'phone', 'character varying'),
+        ('app_users', 'telegram', 'character varying'),
+        ('app_users', 'student_id', 'character varying'),
+        ('app_users', 'dorm_block', 'character varying'),
+        ('app_users', 'dorm_number', 'integer'),
+        ('app_users', 'staff_role', 'character varying'),
+        ('app_users', 'can_approve_retrieval', 'boolean'),
+
+        ('reports', 'id', 'text'),
+        ('reports', 'reporter_id', 'text'),
+        ('reports', 'reporter_name', 'text'),
+        ('reports', 'reporter_contact_info', 'text'),
+        ('reports', 'report_type', 'text'),
+        ('reports', 'title', 'text'),
+        ('reports', 'description', 'text'),
+        ('reports', 'category_tag', 'text'),
+        ('reports', 'location', 'text'),
+        ('reports', 'image_url', 'text'),
+        ('reports', 'last_seen_time', 'text'),
+        ('reports', 'urgent', 'boolean'),
+        ('reports', 'dropoff_location', 'text'),
+        ('reports', 'verification_question', 'text'),
+        ('reports', 'resolved', 'boolean'),
+        ('reports', 'created_at', 'timestamp without time zone')
+)
+
+SELECT
+    e.table_name,
+    e.column_name,
+    e.expected_type,
+    c.data_type AS actual_type,
+
+    CASE
+        WHEN c.column_name IS NULL
+            THEN 'MISSING COLUMN'
+        WHEN c.data_type <> e.expected_type
+            THEN 'TYPE MISMATCH'
+        ELSE 'OK'
+    END AS status
+
+FROM expected_columns e
+
+LEFT JOIN information_schema.columns c
+    ON c.table_schema = 'sit'
+    AND c.table_name = e.table_name
+    AND c.column_name = e.column_name
+
+ORDER BY e.table_name, e.column_name;
