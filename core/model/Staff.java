@@ -3,10 +3,10 @@ package core.model;
 public class Staff extends User {
 
     private String staffRole;
-    private boolean canApproveRetrieval;
+    private final boolean canApproveRetrieval;
 
 
-    // Standard constructor: permission is false by default.
+    // Standard constructor: approval permission defaults to false.
     public Staff(String fullName, String email,
                  String passwordHashString, String phoneNumber,
                  String telegramTag, String staffRole) {
@@ -16,7 +16,7 @@ public class Staff extends User {
     }
 
 
-    // Full constructor: allows an explicit permission value.
+    // Full constructor: allows an explicit approval permission.
     public Staff(String fullName, String email,
                  String passwordHashString, String phoneNumber,
                  String telegramTag, String staffRole,
@@ -30,7 +30,7 @@ public class Staff extends User {
     }
 
 
-    // Reconstruction constructor: preserves the database ID.
+    // Reconstruction constructor: preserves the original database ID.
     public Staff(String id, String fullName, String email,
                  String passwordHashString, String phoneNumber,
                  String telegramTag, String staffRole,
@@ -55,7 +55,7 @@ public class Staff extends User {
 
         if (staffRole == null || staffRole.isBlank()) {
             throw new IllegalArgumentException(
-                "Staff role cannot be null or blank."
+                    "Staff role cannot be null or blank."
             );
         }
 
@@ -66,12 +66,6 @@ public class Staff extends User {
     // Returns the retrieval approval permission.
     public boolean canApproveRetrieval() {
         return canApproveRetrieval;
-    }
-
-
-    // Updates the retrieval approval permission.
-    public void setCanApproveRetrieval(boolean canApproveRetrieval) {
-        this.canApproveRetrieval = canApproveRetrieval;
     }
 
 
@@ -89,7 +83,7 @@ public class Staff extends User {
     }
 
 
-    // Returns the staff information as a String.
+    // Returns staff information as a String.
     @Override
     public String toString() {
 
