@@ -36,6 +36,8 @@ final class FoundReportForm {
             "Do not type the answer. If someone claims the item, you ask them this "
             + "question when they contact you.");
     private final Label statusLabel = new Label();
+    private boolean busy;
+    private boolean submitted;
     private final Button submitButton = new Button("Submit found report");
 
     Node build(User user, Consumer<Item> onSave) {
@@ -88,6 +90,10 @@ final class FoundReportForm {
     }
 
     private void submit(User user, Consumer<Item> onSave) {
+        // One submit at a time: ignore clicks while busy or while the App is still answering.
+        if (busy || submitted) {
+            return;
+        }
         String title = clean(titleField.getText());
         String description = clean(descriptionArea.getText());
         String category = categoryBox.getValue();
@@ -111,6 +117,12 @@ final class FoundReportForm {
             return;
         }
 
+        String photoProblem = ReportForm.photoLinkProblem(photo);
+        if (photoProblem != null) {
+            complain(photoProblem, photoField);
+            return;
+        }
+
         FoundItem item;
         try {
             // FoundItem turns a blank drop-off into "With finder" and a blank question into "no question".
@@ -122,7 +134,34 @@ final class FoundReportForm {
             return;
         }
         statusLabel.setText("");
+        submitted = true;
         onSave.accept(item);
+    }
+
+    /**
+     * Called by the App: true while it is saving, false when it has finished.
+     * Nothing the user typed is cleared.
+     */
+    void setBusy(boolean busy) {
+        this.busy = busy;
+        if (!busy) {
+            submitted = false;
+        }
+        titleField.setDisable(busy);
+        descriptionArea.setDisable(busy);
+        categoryBox.setDisable(busy);
+        locationField.setDisable(busy);
+        photoField.setDisable(busy);
+        dropoffField.setDisable(busy);
+        questionField.setDisable(busy);
+        submitButton.setDisable(busy);
+        submitButton.setText(busy ? "Saving..." : "Submit found report");
+    }
+
+    /** Shows a message (for example a failed save) and lets the user try again. */
+    void showMessage(String message) {
+        submitted = false;
+        statusLabel.setText(message == null ? "" : message);
     }
 
     private void complain(String message, Node fieldToFocus) {
