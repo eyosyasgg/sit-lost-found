@@ -1010,3 +1010,128 @@ Provide the script name, error message, SQLSTATE, database environment, and rele
 Never share passwords, password hashes, or real user records.
 
 Do not use destructive reset commands to bypass errors.
+## 15. Final Database Handoff
+
+This section provides the final checklist for preparing the
+disposable demonstration database and handing it over for review.
+
+### 15.1 Clean Demonstration Setup
+
+Before testing:
+
+1. Use a separate disposable PostgreSQL database.
+2. Confirm that the required database schema is available.
+3. Apply the SQL scripts in the documented order.
+4. Create and configure the restricted sit_app role.
+5. Apply runtime permissions and report indexes.
+6. Run sql/verify.sql.
+7. Investigate all failed checks before continuing.
+
+Use fake campus identities and demonstration information only.
+
+Create demonstration student accounts through the application
+and demonstration staff accounts through StaffProvisioner.
+
+Do not insert demonstration records into migration scripts.
+
+### 15.2 Administrator and Runtime Responsibilities
+
+| Operation | Responsible role |
+|---|---|
+| Create application schema | Administrator |
+| Create accounts and reports tables | Administrator |
+| Create sit_app | Administrator |
+| Apply runtime grants | Administrator |
+| Create report indexes | Administrator |
+| Run database verification | Administrator |
+| Provision staff accounts | Administrator |
+| Register student accounts | sit_app |
+| Insert reports | sit_app |
+| Resolve reports | sit_app |
+
+The application must use sit_app for normal operations.
+
+Administrator credentials must not remain configured
+for normal application use.
+
+### 15.3 Repeatable Setup
+
+The SQL scripts are designed to support safe repeated setup
+where their existing definitions are compatible.
+
+If setup is interrupted:
+
+1. Stop execution after an error.
+2. Identify which script failed.
+3. Check the existing schema and database objects.
+4. Run the relevant read-only diagnostics.
+5. Correct the problem before retrying.
+6. Ask Eyosyas to review unexpected schema differences.
+
+Do not use DROP statements or destructive reset commands.
+
+Remember that IF NOT EXISTS does not automatically repair
+an existing table with an incorrect definition.
+
+### 15.4 Final SQL Readiness Check
+
+The verification script is:
+
+`sql/verify.sql`
+
+Run it against the disposable demonstration database
+from the repository root:
+
+```powershell
+$AdminUser = "your_admin_role"
+$DemoDatabase = "sit_lost_found_demo"
+
+psql -X -v ON_ERROR_STOP=1 -U $AdminUser -d $DemoDatabase -f sql/verify.sql
+```
+
+Check that all expected schema and permission checks pass.
+
+Retain the diagnostic results as evidence.
+
+Do not include account records, password hashes, database passwords, or other secrets in the evidence.
+
+### 15.5 Handoff Evidence
+
+Record the following information for Eyosyas:
+
+- Git branch and final commit SHA.
+- SQL scripts created and their execution order.
+- Database environment used for testing.
+- Schema and index verification results.
+- Runtime permission verification results.
+- Staff provisioning test results.
+- Remaining integration checks.
+- Problems requiring further review.
+
+Clearly distinguish successful local tests from live PostgreSQL and Supabase integration tests.
+
+Never report an unexecuted test as successful.
+
+### 15.6 Final Review Before Shared Database Changes
+
+Before applying new or corrective SQL changes to a shared Supabase database, send the proposed changes and relevant diagnostic evidence to Eyosyas for review.
+
+Wait for his review before applying those changes.
+
+If the database is partially configured or a permission check fails, preserve the existing evidence and report the issue.
+
+Do not bypass database restrictions to force a successful test.
+
+### 15.7 Final Handoff Status
+
+The database setup work is ready for integration review when:
+
+- The required schema scripts are available.
+- The report indexes are available.
+- Runtime grants are documented.
+- Verification queries are available.
+- Staff provisioning instructions are documented.
+- Setup and troubleshooting procedures are complete.
+- Remaining unverified integration checks are clearly identified.
+
+End of final database handoff.
