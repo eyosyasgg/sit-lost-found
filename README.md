@@ -78,17 +78,29 @@ A small example of how these fit together is `Item.markAsResolved(User actor)`. 
 
 You'll need:
 
-- JDK 17 or newer
-- JavaFX SDK
-- A Supabase project (for the database)
+- JDK 17 and the JavaFX 17 SDK
 - Git
+- Bash for the scripts below
+- A PostgreSQL or Supabase database for the integrated app
 
 ```bash
 git clone <repository-url>
 cd <project-folder>
 ```
 
-Open the project in your IDE and add the JavaFX SDK to the project libraries. The database connection can be checked on its own while the UI and persistence code are in development.
+Set `JAVAFX_LIB` to the JavaFX 17 SDK's `lib` directory. From the repository root, run the integration-prep shell and its checks:
+
+```sh
+export JAVAFX_LIB=/path/to/javafx-sdk-17/lib
+scripts/run.sh prep
+scripts/test-prep.sh
+```
+
+The prep shell uses fake accounts and an in-memory feed. Sign in as `student@example.invalid` with password `demo`. You can exercise sign-in, sign-out, navigation, report writes and refreshes without database credentials. Prep builds copy the pinned shared models into a temporary build directory. If a shallow clone lacks those commits, fetch the full project history and the `natnael-staff-feature` branch.
+
+The test command uses a graphical session by default. For headless CI, set `MONOCLE_JAR` to a local JavaFX 17-compatible TestFX Monocle jar. `JAVA` and `JAVAC` can select executables from a specific JDK installation.
+
+Once integration supplies `core.app.SitApp`, `scripts/build.sh` compiles the production packages and `scripts/run.sh` launches the application. See [the integration checklist](tests/INTEGRATION.md) for the remaining wiring and release checks.
 
 ### Configure and check the database connection
 

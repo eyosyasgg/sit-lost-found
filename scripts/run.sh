@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+
+mode=${1:-production}
+if [[ $# -gt 1 ]]; then
+    echo "Usage: $0 [production|prep]" >&2
+    exit 2
+fi
+case "$mode" in
+    production) main=core.app.SitApp ;;
+    prep) main=tests.FixtureApp ;;
+    *) echo "Usage: $0 [production|prep]" >&2; exit 2 ;;
+esac
+scripts/build.sh "$mode"
+exec "${JAVA:-java}" --module-path "$JAVAFX_LIB" --add-modules javafx.controls \
+    -cp "build/$mode:lib/*" "$main"
