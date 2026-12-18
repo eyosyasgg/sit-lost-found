@@ -6,6 +6,7 @@ import core.model.LostItem;
 import core.model.User;
 import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -15,6 +16,7 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 /**
  * The details screen for one report. It shows the shared fields, the reporter's
@@ -128,8 +130,16 @@ public class ReportDetails {
         if (canResolve) {
             Button resolveButton = new Button("Mark as resolved");
             resolveButton.setOnAction(e -> {
-                // Disabled right away so one click can only ask for one resolve.
+                // Locked for a few seconds so one click asks for one resolve. If the App
+                // reports a failure it keeps this screen, so the button comes back for a retry.
                 resolveButton.setDisable(true);
+                resolveButton.setText("Resolving...");
+                PauseTransition unlock = new PauseTransition(Duration.seconds(3));
+                unlock.setOnFinished(done -> {
+                    resolveButton.setText("Mark as resolved");
+                    resolveButton.setDisable(false);
+                });
+                unlock.play();
                 if (onResolve != null) {
                     onResolve.run();
                 }
@@ -139,6 +149,7 @@ public class ReportDetails {
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        scroll.setPrefWidth(560);
         return scroll;
     }
 

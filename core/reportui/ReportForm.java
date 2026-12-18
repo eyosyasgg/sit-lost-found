@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -46,6 +47,7 @@ public class ReportForm {
 
     private ComboBox<String> typeBox;
     private VBox editorArea;
+    private ScrollPane scroll;
 
     // Each editor is built once, so what the user typed is kept when they switch back and forth.
     private LostReportForm lostForm;
@@ -89,13 +91,16 @@ public class ReportForm {
         HBox typeRow = new HBox(10, typeLabel, typeBox);
         typeRow.setAlignment(Pos.CENTER_LEFT);
 
-        VBox top = new VBox(10, heading, typeRow);
+        Label legend = new Label("Fields marked * are required.");
+        legend.setStyle("-fx-text-fill: #555555;");
+
+        VBox top = new VBox(10, heading, typeRow, legend);
         top.setPadding(new Insets(16, 16, 8, 16));
 
         // Only this area changes when the user switches between Lost and Found.
         editorArea = new VBox();
         editorArea.setPadding(new Insets(8, 16, 8, 16));
-        ScrollPane scroll = new ScrollPane(editorArea);
+        scroll = new ScrollPane(editorArea);
         scroll.setFitToWidth(true);
 
         Button cancelButton = new Button("Cancel");
@@ -108,6 +113,8 @@ public class ReportForm {
         root.setTop(top);
         root.setCenter(scroll);
         root.setBottom(bottom);
+        root.setPrefWidth(560);
+        root.setPrefHeight(640);
 
         showEditor();
         return root;
@@ -142,6 +149,8 @@ public class ReportForm {
         } else {
             foundForm.showMessage(message);
         }
+        // The message sits near the Submit button; scroll down so it cannot be missed.
+        Platform.runLater(() -> scroll.setVvalue(1.0));
     }
 
     /**
