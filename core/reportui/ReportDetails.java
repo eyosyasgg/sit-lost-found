@@ -27,6 +27,9 @@ import javafx.scene.layout.VBox;
 public class ReportDetails {
 
     private static final String NOT_SPECIFIED = "Not specified";
+
+    // The value FoundItem uses when the finder did not give a drop-off place.
+    private static final String WITH_FINDER = "With finder";
     private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm");
 
     /**
@@ -52,10 +55,17 @@ public class ReportDetails {
 
         Label status = new Label(item.isResolved() ? "Resolved" : "Open");
         status.setStyle(item.isResolved()
-                ? "-fx-font-weight: bold; -fx-text-fill: #555555;"
-                : "-fx-font-weight: bold; -fx-text-fill: #1b7f3b;");
+                ? "-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #444444;"
+                    + " -fx-background-color: #e4e4e4; -fx-background-radius: 10; -fx-padding: 2 10 2 10;"
+                : "-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1b7f3b;"
+                    + " -fx-background-color: #e3f3e8; -fx-background-radius: 10; -fx-padding: 2 10 2 10;");
 
         VBox header = new VBox(6, title, type, status);
+        if (item.isResolved()) {
+            Label resolvedNote = new Label("This report has been resolved. No further action is needed.");
+            resolvedNote.setWrapText(true);
+            header.getChildren().add(resolvedNote);
+        }
         if (item instanceof LostItem lostItem && lostItem.isUrgent()) {
             Label urgent = new Label("URGENT");
             urgent.setStyle("-fx-font-weight: bold; -fx-text-fill: #b00020;");
@@ -80,9 +90,13 @@ public class ReportDetails {
         if (item instanceof LostItem lostItem) {
             row = addRow(grid, row, "Last seen", lostItem.getLastSeenTime());
         } else if (item instanceof FoundItem foundItem) {
-            row = addRow(grid, row, "Drop-off", foundItem.getDropoffLocation());
+            row = addRow(grid, row, "Custody", describeCustody(foundItem.getDropoffLocation()));
             if (foundItem.requiresVerification()) {
                 row = addRow(grid, row, "Ownership question", foundItem.getVerificationQuestion());
+                row = addNote(grid, row,
+                        "The finder may ask you this question to check that the item is yours "
+                        + "when you contact them. Nothing you do on this screen saves an answer, "
+                        + "claims the item or marks it resolved.");
             }
         }
 
@@ -94,16 +108,19 @@ public class ReportDetails {
         VBox content = new VBox(16, header, grid);
         content.setPadding(new Insets(16));
 
-        // ----- optional photo -----
+        // ----- optional photo: a button only for a valid http/https link -----
         String photo = item.getImageUrl();
         if (photo != null && !photo.isBlank()) {
-            Button photoButton = new Button("View photo");
-            photoButton.setOnAction(e -> {
-                if (openPhoto != null) {
-                    openPhoto.accept(photo.trim());
-                }
-            });
-            content.getChildren().add(photoButton);
+            String link = photo.trim();
+            if (ReportForm.photoLinkProblem(link) != null) {
+                content.getChildren().add(new Label("Photo link: this is not a valid web address, so it cannot be opened."));
+            } else if (openPhoto != null) {
+                Button photoButton = new Button("Open photo link");
+                photoButton.setOnAction(e -> openPhoto.accept(link));
+                content.getChildren().add(photoButton);
+            } else {
+                content.getChildren().add(new Label("Photo link: " + link));
+            }
         }
 
         // ----- Resolve: only for an open report and an allowed user -----
@@ -123,6 +140,23 @@ public class ReportDetails {
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         return scroll;
+    }
+
+    /** Says in plain words where the found item is. */
+    private static String describeCustody(String dropoff) {
+        if (dropoff == null || dropoff.isBlank() || WITH_FINDER.equalsIgnoreCase(dropoff.trim())) {
+            return "With the finder. Contact the finder to arrange collection.";
+        }
+        return "Dropped off at " + dropoff.trim() + ".";
+    }
+
+    /** Adds a small explanation line under the label and value columns. */
+    private static int addNote(GridPane grid, int row, String text) {
+        Label note = new Label(text);
+        note.setWrapText(true);
+        note.setStyle("-fx-text-fill: #555555;");
+        grid.add(note, 1, row);
+        return row + 1;
     }
 
     /** Adds one "label: value" row. A missing value is shown as "Not specified", never as null. */
