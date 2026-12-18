@@ -13,29 +13,29 @@ CREATE TABLE IF NOT EXISTS sit.app_users (
     -- Common user information
     id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::TEXT,
 
-    user_type VARCHAR(20) NOT NULL DEFAULT 'STUDENT',
+    user_type TEXT NOT NULL DEFAULT 'STUDENT',
 
-    full_name VARCHAR(150) NOT NULL,
+    full_name TEXT NOT NULL,
 
-    email VARCHAR(255) NOT NULL UNIQUE,
+    email TEXT NOT NULL UNIQUE,
 
     password_hash TEXT NOT NULL,
 
-    phone VARCHAR(30) NOT NULL,
+    phone TEXT NOT NULL,
 
-    telegram VARCHAR(100) NOT NULL,
+    telegram TEXT NOT NULL,
 
 
     -- Student-specific information
-    student_id VARCHAR(50) UNIQUE,
+    student_id TEXT UNIQUE,
 
-    dorm_block VARCHAR(100) DEFAULT 'Off-Campus',
+    dorm_block TEXT DEFAULT 'Off-Campus',
 
     dorm_number INTEGER DEFAULT 0,
 
 
     -- Staff-specific information
-    staff_role VARCHAR(100),
+    staff_role TEXT,
 
     can_approve_retrieval BOOLEAN NOT NULL DEFAULT FALSE,
 

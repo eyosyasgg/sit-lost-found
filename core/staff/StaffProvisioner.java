@@ -23,41 +23,44 @@ public final class StaffProvisioner {
 
     private StaffProvisioner() {
     }
+public static void main(String[] args) {
+    System.exit(runProvisioning(System.console()));
+}
 
-    public static void main(String[] args) {
+static int runProvisioning(Console console) {
 
-        Console console = System.console();
-
-        // Require an interactive terminal.
-        if (console == null) {
-            System.err.println(
-                    "Error: Run StaffProvisioner from an interactive terminal."
-            );
-            return;
-        }
-
-        try {
-            createStaff(console);
-
-        } catch (SQLException e) {
-
-            if ("23505".equals(e.getSQLState())) {
-                System.err.println(
-                        "A staff account with that email already exists."
-                );
-            } else if (e.getSQLState() != null) {
-                System.err.println(
-                        "Database operation failed. SQLSTATE: "
-                        + e.getSQLState()
-                );
-            } else {
-                System.err.println("Database operation failed.");
-            }
-
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.err.println("Error: " + e.getMessage());
-        }
+    if (console == null) {
+        System.err.println(
+                "Error: Run StaffProvisioner from an interactive terminal."
+        );
+        return 1;
     }
+
+    try {
+        createStaff(console);
+        return 0;
+
+    } catch (SQLException e) {
+
+        if ("23505".equals(e.getSQLState())) {
+            System.err.println(
+                    "A staff account with that email already exists."
+            );
+        } else if (e.getSQLState() != null) {
+            System.err.println(
+                    "Database operation failed. SQLSTATE: "
+                    + e.getSQLState()
+            );
+        } else {
+            System.err.println("Database operation failed.");
+        }
+
+    } catch (IllegalArgumentException | IllegalStateException e) {
+        System.err.println("Error: " + e.getMessage());
+    }
+
+    return 1;
+}
 
     private static void createStaff(Console console)
             throws SQLException {

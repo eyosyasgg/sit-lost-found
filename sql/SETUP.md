@@ -1,4 +1,4 @@
-# SIT Campus Lost and Found System
+﻿# SIT Campus Lost and Found System
 
 # Database Setup and Operator Runbook
 
@@ -80,11 +80,11 @@ Administrator credentials must not be used by the running application.
 
 
 
-### 3.2 Application role: sit\_app
+### 3.2 Application role: sit_app
 
 
 
-The application uses the restricted `sit\_app` role.
+The application uses the restricted `sit_app` role.
 
 
 
@@ -108,7 +108,7 @@ It must have:
 
 
 
-Its permitted operations are defined in `sql/03\_runtime\_grants.sql`.
+Its permitted operations are defined in `sql/03_runtime_grants.sql`.
 
 
 
@@ -126,21 +126,21 @@ Create the role:
 
 ```sql
 
-CREATE ROLE sit\_app
+CREATE ROLE sit_app
 
-&#x20;   WITH LOGIN
+      WITH LOGIN
 
-&#x20;   NOINHERIT
+      NOINHERIT
 
-&#x20;   NOSUPERUSER
+      NOSUPERUSER
 
-&#x20;   NOCREATEDB
+      NOCREATEDB
 
-&#x20;   NOCREATEROLE
+      NOCREATEROLE
 
-&#x20;   NOREPLICATION
+      NOREPLICATION
 
-&#x20;   NOBYPASSRLS;
+      NOBYPASSRLS;
 
 ```
 
@@ -160,7 +160,7 @@ For local PostgreSQL, use the interactive `psql` command:
 
 ```text
 
-\\password sit\_app
+\password sit_app
 
 ```
 
@@ -190,23 +190,23 @@ Run:
 
 SELECT
 
-&#x20;   rolname,
+      rolname,
 
-&#x20;   rolcanlogin,
+      rolcanlogin,
 
-&#x20;   rolsuper,
+      rolsuper,
 
-&#x20;   rolcreatedb,
+      rolcreatedb,
 
-&#x20;   rolcreaterole,
+      rolcreaterole,
 
-&#x20;   rolinherit,
+      rolinherit,
 
-&#x20;   rolbypassrls
+      rolbypassrls
 
-FROM pg\_roles
+FROM pg_roles
 
-WHERE rolname = 'sit\_app';
+WHERE rolname = 'sit_app';
 
 ```
 
@@ -238,15 +238,15 @@ Check role memberships:
 
 SELECT
 
-&#x20;   parent.rolname AS granted\_role
+      parent.rolname AS granted_role
 
-FROM pg\_auth\_members m
+FROM pg_auth_members m
 
-JOIN pg\_roles parent ON parent.oid = m.roleid
+JOIN pg_roles parent ON parent.oid = m.roleid
 
-JOIN pg\_roles member ON member.oid = m.member
+JOIN pg_roles member ON member.oid = m.member
 
-WHERE member.rolname = 'sit\_app';
+WHERE member.rolname = 'sit_app';
 
 ```
 
@@ -268,11 +268,11 @@ Use the administrator connection to apply the following scripts in order.
 
 
 
-File: `sql/01\_accounts.sql`
+File: `sql/01_accounts.sql`
 
 
 
-Creates `sit.app\_users`.
+Creates `sit.app_users`.
 
 
 
@@ -292,7 +292,7 @@ It defines:
 
 
 
-File: `sql/02\_reports.sql`
+File: `sql/02_reports.sql`
 
 
 
@@ -314,7 +314,7 @@ It defines:
 
 
 
-### Step 3: Create sit\_app
+### Step 3: Create sit_app
 
 
 
@@ -330,7 +330,7 @@ The role must exist before applying the runtime grants.
 
 
 
-File: `sql/03\_runtime\_grants.sql`
+File: `sql/03_runtime_grants.sql`
 
 
 
@@ -358,15 +358,15 @@ It does not grant DELETE permissions or change permissions on the public schema.
 
 
 
-File: `sql/04\_indexes.sql`
+File: `sql/04_indexes.sql`
 
 
 
 Creates:
 
-- `idx\_reports\_reporter\_id`
+- `idx_reports_reporter_id`
 
-- `idx\_reports\_created\_at\_id`
+- `idx_reports_created_at_id`
 
 
 
@@ -404,17 +404,17 @@ Connect with an administrator account and run the scripts individually from the 
 
 ```powershell
 
-psql -X -v ON\_ERROR\_STOP=1 -U <admin\_user> -d sit\_lost\_found\_demo -f sql/01\_accounts.sql
+psql -X -v ON_ERROR_STOP=1 -U <admin_user> -d sit_lost_found_demo -f sql/01_accounts.sql
 
 
 
-psql -X -v ON\_ERROR\_STOP=1 -U <admin\_user> -d sit\_lost\_found\_demo -f sql/02\_reports.sql
+psql -X -v ON_ERROR_STOP=1 -U <admin_user> -d sit_lost_found_demo -f sql/02_reports.sql
 
 ```
 
 
 
-Create `sit\_app` and set its password as described in Section 4.
+Create `sit_app` and set its password as described in Section 4.
 
 
 
@@ -424,25 +424,25 @@ Then continue:
 
 ```powershell
 
-psql -X -v ON\_ERROR\_STOP=1 -U <admin\_user> -d sit\_lost\_found\_demo -f sql/03\_runtime\_grants.sql
+psql -X -v ON_ERROR_STOP=1 -U <admin_user> -d sit_lost_found_demo -f sql/03_runtime_grants.sql
 
 
 
-psql -X -v ON\_ERROR\_STOP=1 -U <admin\_user> -d sit\_lost\_found\_demo -f sql/04\_indexes.sql
+psql -X -v ON_ERROR_STOP=1 -U <admin_user> -d sit_lost_found_demo -f sql/04_indexes.sql
 
 
 
-psql -X -v ON\_ERROR\_STOP=1 -U <admin\_user> -d sit\_lost\_found\_demo -f sql/verify.sql
+psql -X -v ON_ERROR_STOP=1 -U <admin_user> -d sit_lost_found_demo -f sql/verify.sql
 
 ```
 
 
 
-Replace `<admin\_user>` with the actual administrator username.
+Replace `<admin_user>` with the actual administrator username.
 
 
 
-Run each command separately. `ON\_ERROR\_STOP=1` stops script processing when an SQL error occurs.
+Run each command separately. `ON_ERROR_STOP=1` stops script processing when an SQL error occurs.
 
 
 
@@ -466,15 +466,15 @@ Execute the scripts individually in this order:
 
 
 
-1\. `sql/01\_accounts.sql`
+1\. `sql/01_accounts.sql`
 
-2\. `sql/02\_reports.sql`
+2\. `sql/02_reports.sql`
 
-3\. Create and configure `sit\_app`.
+3\. Create and configure `sit_app`.
 
-4\. `sql/03\_runtime\_grants.sql`
+4\. `sql/03_runtime_grants.sql`
 
-5\. `sql/04\_indexes.sql`
+5\. `sql/04_indexes.sql`
 
 6\. `sql/verify.sql`
 
@@ -504,7 +504,7 @@ For a custom role using the shared session pooler:
 
 
 
-- Username format: `sit\_app.<project-ref>`
+- Username format: `sit_app.<project-ref>`
 
 - Port: `5432`
 
@@ -530,11 +530,11 @@ The project's `Database.connect()` reads these settings:
 
 
 
-- `DB\_URL`
+- `DB_URL`
 
-- `DB\_USER`
+- `DB_USER`
 
-- `DB\_PASSWORD`
+- `DB_PASSWORD`
 
 
 
@@ -548,11 +548,11 @@ Example configuration format:
 
 ```properties
 
-DB\_URL=jdbc:postgresql://<pooler-host>:5432/postgres
+DB_URL=jdbc:postgresql://<pooler-host>:5432/postgres
 
-DB\_USER=sit\_app.<project-ref>
+DB_USER=sit_app.<project-ref>
 
-DB\_PASSWORD=<private-runtime-password>
+DB_PASSWORD=<private-runtime-password>
 
 ```
 
@@ -634,7 +634,7 @@ The administrator must have permission to insert staff records.
 
 
 
-Never use `sit\_app` credentials for staff provisioning.
+Never use `sit_app` credentials for staff provisioning.
 
 
 
@@ -688,7 +688,7 @@ Run it from an interactive terminal so `System.console()` is available.
 
 
 
-After staff provisioning, restore the restricted `sit\_app` credentials for normal application use.
+After staff provisioning, restore the restricted `sit_app` credentials for normal application use.
 
 
 
@@ -808,7 +808,7 @@ Before handing the database to the application team, confirm:
 
 - \[ ] Account and report constraints are present.
 
-- \[ ] The `sit\_app` role exists.
+- \[ ] The `sit_app` role exists.
 
 - \[ ] The role has no administrator memberships.
 
@@ -844,13 +844,13 @@ Do not report an unexecuted integration check as successful.
 
 |---|---|
 
-| `sql/01\_accounts.sql` | Accounts schema |
+| `sql/01_accounts.sql` | Accounts schema |
 
-| `sql/02\_reports.sql` | Reports schema |
+| `sql/02_reports.sql` | Reports schema |
 
-| `sql/03\_runtime\_grants.sql` | Runtime permissions |
+| `sql/03_runtime_grants.sql` | Runtime permissions |
 
-| `sql/04\_indexes.sql` | Report lookup indexes |
+| `sql/04_indexes.sql` | Report lookup indexes |
 
 | `sql/verify.sql` | Read-only diagnostics |
 
