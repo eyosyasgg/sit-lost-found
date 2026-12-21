@@ -56,13 +56,23 @@ public abstract class Item {
     public abstract String getReportType();
     public abstract String getStatusSummary();
 
+    // Only the original reporter or staff with retrieval approval may resolve.
+    // The answer does not depend on whether the item is already resolved.
+    public boolean canResolve(User actor) {
+        if (actor == null) {
+            return false;
+        }
+        boolean isReporter = actor.getId() != null && actor.getId().equals(reporterId);
+        boolean isApprover = actor instanceof Staff staff && staff.canApproveRetrieval();
+        return isReporter || isApprover;
+    }
+
+    // Resolving twice is allowed for an authorized actor and changes nothing.
     public void markAsResolved(User actor) {
         if (actor == null) {
             throw new SecurityException("No user given");
         }
-        boolean isReporter = actor.getId() != null && actor.getId().equals(reporterId);
-        boolean isApprover = actor instanceof Staff staff && staff.canApproveRetrieval();
-        if (!isReporter && !isApprover) {
+        if (!canResolve(actor)) {
             throw new SecurityException("Only the reporter or approved staff can resolve this item");
         }
         this.resolved = true;
