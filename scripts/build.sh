@@ -7,9 +7,9 @@ if [[ $# -gt 1 || "$mode" != production && "$mode" != prep && "$mode" != preview
     echo "Usage: $0 [production|prep|preview]" >&2
     exit 2
 fi
-: "${JAVAFX_LIB:?Set JAVAFX_LIB to the JavaFX 17 SDK lib directory}"
+export JAVAFX_LIB="${JAVAFX_LIB:-$PWD/build/javafx17}"
 if [[ ! -f "$JAVAFX_LIB/javafx.controls.jar" && ! -f "$JAVAFX_LIB/javafx-controls.jar" ]]; then
-    echo "JavaFX controls jar was not found in JAVAFX_LIB." >&2
+    echo "Set JAVAFX_LIB to the JavaFX 17 SDK lib directory." >&2
     exit 2
 fi
 shopt -s nullglob

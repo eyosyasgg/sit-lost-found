@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+export JAVAFX_LIB="${JAVAFX_LIB:-$PWD/build/javafx17}"
 
 mode=${1:-production}
 if [[ $# -gt 1 ]]; then

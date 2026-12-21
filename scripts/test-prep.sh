@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+export JAVAFX_LIB="${JAVAFX_LIB:-$PWD/build/javafx17}"
 scripts/build.sh prep
 options=(--module-path "$JAVAFX_LIB" --add-modules javafx.controls)
 classpath='build/prep:lib/*'
