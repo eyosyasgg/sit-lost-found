@@ -1,6 +1,7 @@
 package core.model;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.UUID;
 
 public abstract class Item {
@@ -79,17 +80,21 @@ public abstract class Item {
     }
 
     public boolean matchesQuery(String keyword, String selectedTag) {
-        boolean tagOk = selectedTag == null || selectedTag.isBlank()
-                || selectedTag.equalsIgnoreCase("All")
-                || selectedTag.equalsIgnoreCase(categoryTag);
+        String tag = normalize(selectedTag);
+        boolean tagOk = tag.isEmpty() || tag.equals("all") || tag.equals(normalize(categoryTag));
         if (!tagOk) return false;
-        if (keyword == null || keyword.isBlank()) return true;
-        String k = keyword.trim().toLowerCase();
+        String k = normalize(keyword);
+        if (k.isEmpty()) return true;
         return contains(title, k) || contains(description, k) || contains(location, k);
     }
 
+    // Locale.ROOT keeps matching the same on every computer's language setting.
+    private static String normalize(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
     private static boolean contains(String field, String k) {
-        return field != null && field.toLowerCase().contains(k);
+        return field != null && field.toLowerCase(Locale.ROOT).contains(k);
     }
 
     private static String requireText(String value, String name) {
