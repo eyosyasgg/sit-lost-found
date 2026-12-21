@@ -143,7 +143,8 @@ public final class AppShell implements AutoCloseable {
     }
 
     private static String registrationMessage(Exception failure) {
-        if (failure instanceof SQLException sqlFailure && "23505".equals(sqlFailure.getSQLState())) {
+        Throwable cause = failure instanceof IllegalArgumentException ? failure.getCause() : failure;
+        if (cause instanceof SQLException sql && "23505".equals(sql.getSQLState())) {
             return "An account with that email or student ID already exists.";
         }
         if (failure instanceof IllegalArgumentException) {
