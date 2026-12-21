@@ -185,6 +185,9 @@ public class ReportRepository {
             if (row.wasNull()) {
                 throw new IllegalArgumentException("resolved is missing");
             }
+            // The reporter snapshot is what the feed shows, so it must be complete.
+            requireStored(row.getString("reporter_name"), "reporter_name");
+            requireStored(row.getString("reporter_contact_info"), "reporter_contact_info");
 
             switch (normalizedType) {
                 case "LOST": {
@@ -192,6 +195,9 @@ public class ReportRepository {
                     if (row.wasNull()) {
                         throw new IllegalArgumentException("urgent is missing");
                     }
+                    requireStored(row.getString("last_seen_time"), "last_seen_time");
+                    requireAbsent(row.getString("dropoff_location"), "dropoff_location");
+                    requireAbsent(row.getString("verification_question"), "verification_question");
                     return new LostItem(
                             id,
                             row.getString("reporter_id"),
@@ -208,6 +214,12 @@ public class ReportRepository {
                             urgent);
                 }
                 case "FOUND":
+                    requireStored(row.getString("dropoff_location"), "dropoff_location");
+                    requireAbsent(row.getString("last_seen_time"), "last_seen_time");
+                    row.getBoolean("urgent");
+                    if (!row.wasNull()) {
+                        throw new IllegalArgumentException("urgent is set on a found report");
+                    }
                     return new FoundItem(
                             id,
                             row.getString("reporter_id"),
@@ -227,6 +239,20 @@ public class ReportRepository {
             }
         } catch (IllegalArgumentException e) {
             throw new SQLException("Stored report " + id + " is invalid.", e);
+        }
+    }
+
+    // insert always writes these, so an empty value means the row was damaged.
+    private static void requireStored(String value, String column) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(column + " is missing");
+        }
+    }
+
+    // insert stores the other subtype's fields as SQL NULL.
+    private static void requireAbsent(String value, String column) {
+        if (value != null) {
+            throw new IllegalArgumentException(column + " is set on the wrong report type");
         }
     }
 
