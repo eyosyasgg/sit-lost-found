@@ -1,9 +1,12 @@
 package core.accounts;
 
 import core.model.Student;
+import core.model.User;
 
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
 
 public class AccountService {
 
@@ -11,6 +14,9 @@ public class AccountService {
     private static final String DUPLICATE_SQL_STATE = "23505";
     private static final String DUPLICATE_MESSAGE =
             "That email or student ID is already registered.";
+
+    // Checked when no account matches, so unknown emails take as long as wrong passwords.
+    private static final String DUMMY_HASH = PasswordHasher.hash("unknown-account".toCharArray());
 
     private final AccountRepository repository;
 
@@ -56,6 +62,35 @@ public class AccountService {
                 throw e;
             }
             return student;
+        } finally {
+            if (password != null) {
+                Arrays.fill(password, '\0');
+            }
+        }
+    }
+
+    /**
+     * Returns the account when the email and password match, otherwise empty.
+     * An unknown email and a wrong password give the same result. The
+     * password array is always cleared.
+     */
+    public Optional<User> signIn(String email, char[] password) throws SQLException {
+        try {
+            if (email == null || email.isBlank() || password == null || password.length == 0) {
+                return Optional.empty();
+            }
+
+            Optional<User> found = repository.findByEmail(email.trim().toLowerCase(Locale.ROOT));
+            if (found.isEmpty()) {
+                PasswordHasher.verify(password, DUMMY_HASH);
+                return Optional.empty();
+            }
+
+            User user = found.get();
+            if (PasswordHasher.verify(password, user.getPasswordHashString())) {
+                return Optional.of(user);
+            }
+            return Optional.empty();
         } finally {
             if (password != null) {
                 Arrays.fill(password, '\0');
