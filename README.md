@@ -76,35 +76,38 @@ A small example of how these fit together is `Item.markAsResolved(User actor)`. 
 
 ## Getting started
 
-You'll need:
+Use JDK 17, JavaFX 17, Git and Bash. Run the scripts from the project root. Set `JAVAFX_LIB` to the JavaFX SDK's `lib` directory or put the JavaFX jars for your platform in `build/javafx17/`.
 
-- JDK 17 and the JavaFX 17 SDK
-- Git
-- Bash for the scripts below
-- A PostgreSQL or Supabase database for the integrated app
-
-```bash
-git clone <repository-url>
-cd <project-folder>
-```
-
-Set `JAVAFX_LIB` to the JavaFX 17 SDK's `lib` directory. From the repository root, run the integration-prep shell and its checks:
+### quick checks
 
 ```sh
-export JAVAFX_LIB=/path/to/javafx-sdk-17/lib
-scripts/run.sh prep
+scripts/test.sh
 scripts/test-prep.sh
+scripts/run.sh prep
 ```
 
-The prep shell uses fake accounts and an in-memory feed. Sign in as `student@example.invalid` with password `demo`. You can exercise sign-in, sign-out, navigation, report writes and refreshes without database credentials. Prep builds copy the pinned shared models into a temporary build directory. If a shallow clone lacks those commits, fetch the full project history and the `natnael-staff-feature` branch.
+The first command runs the small student and report tests in [testing](testing). The second checks navigation, background work and sign-out. The last opens a demo with fake data. Sign in with `student@example.invalid` and `demo`. These commands use model snapshots from Git and need no database. Fetch the full history and remote branches if a snapshot is missing.
 
-The test command uses a graphical session by default. For headless CI, set `MONOCLE_JAR` to a local JavaFX 17-compatible TestFX Monocle jar. `JAVA` and `JAVAC` can select executables from a specific JDK installation.
+For headless shell checks, set `MONOCLE_JAR` to a JavaFX 17 compatible TestFX Monocle jar. Set `JAVA` and `JAVAC` to select a specific JDK.
 
-Once integration supplies `core.app.SitApp`, `scripts/build.sh` compiles the production packages and `scripts/run.sh` launches the application. See [the integration checklist](tests/INTEGRATION.md) for the remaining wiring and release checks.
+### preview before merging
+
+The preview uses Eman's accounts at `336cc6e`, Natnael's staff code at `53aaad2`, Elias's forms at `0319722` and the local handoffs. Extract the two ZIPs into `handoffs/Eman/` and `handoffs/Sarda/` so each contains a `core/` directory. Git ignores these copies. The build combines them in a temporary folder.
+
+```sh
+scripts/test.sh preview
+scripts/run.sh preview
+```
+
+**Preview uses the configured database.** Use a disposable database for test registrations and reports. The test script only runs model checks.
+
+### after merging
+
+Run `scripts/test.sh production` and `scripts/run.sh` to use the merged sources in `core/`. The production build excludes handoffs and fixtures. See the [integration checklist](tests/INTEGRATION.md) before release.
 
 ### Configure and check the database connection
 
-1. In the Supabase dashboard, open **Connect** and select **Session pooler**. Copy the host and database user from the displayed connection details. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
+1. In the Supabase dashboard, open **Connect** and select **Session pooler**. Use the displayed host and the restricted login `sit_app.<project-ref>`. Keep the administrator login separate for setup and staff provisioning. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
 2. From the project root, copy `.env.example` to `.env` if you haven't created it yet. Fill in `DB_URL`, `DB_USER`, and `DB_PASSWORD` using the example format. Keep the database password in `DB_PASSWORD` and keep `.env` local. The file uses Java properties syntax. Exported environment variables take precedence.
 3. From the project root, run the read-only connection check. It uses the PostgreSQL JDBC JAR in `lib/` and doesn't need JavaFX.
 

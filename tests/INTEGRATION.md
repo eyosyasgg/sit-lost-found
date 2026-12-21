@@ -1,5 +1,15 @@
 # Integration checklist
 
+## preview checks
+
+Tested `e16230b` with Java 27 targeting 17, JavaFX 17.0.12, JDBC 42.7.15 and local PostgreSQL 18.7. The preview uses the pinned branches and local account and report handoffs listed in the README.
+
+- Headless JavaFX passed registration, duplicate handling, login, profile, both report forms, failed save recovery, restart, details, resolution and sign-out.
+- Disposable PostgreSQL passed staff provisioning, role checks, malformed rows and concurrent resolution.
+- Supabase 17.12 passed read-only connection, column, index and permission checks. The live app workflow still needs a release check.
+
+Repeat the release checks with the final team commits. Resolve the overlapping User and Staff changes when merging with main.
+
 ## Review each handoff
 
 - [ ] Record the remote branch, exact commit, changed paths, test commands and results, and deferred checks.
@@ -10,10 +20,10 @@
 ## Assemble and wire
 
 - [ ] Start the integration branch from verified `main`. Merge reviewed accounts first, then staff and database, report storage and feed, and report form and details.
-- [ ] Implement `core.app.SitApp` as the JavaFX entry point. Create the real repositories and service once per application, supply adapters to `AppShell`, pass JavaFX host services for photo links, and close the shell when the app stops.
-- [ ] Implement `AppPorts.Accounts` by delegating to `AccountService.signIn` and `registerStudent`. Map Eman's request records to the app callbacks, transferring ownership of each password array to the shell for clearing. Verify the real service's duplicate and invalid-input behavior against the shell messages.
-- [ ] Implement `AppPorts.Reports` by delegating to `ReportRepository.findAll`, `insert` and `resolve`. Preserve SQL failures and the authorization outcome so the shell can show the right result.
-- [ ] Implement the view adapters with `AccountView`, `FeedView`, `ReportForm` and `ReportDetails`. Bind each form's busy and message callbacks to that instance. Reuse the session feed so its selection can survive `setItems`.
+- [x] Implement `core.app.SitApp` as the JavaFX entry point. Create the real repositories and service once per application, supply adapters to `AppShell`, pass JavaFX host services for photo links, and close the shell when the app stops.
+- [x] Implement `AppPorts.Accounts` by delegating to `AccountService.signIn` and `registerStudent`. Map Eman's request records to the app callbacks, transferring ownership of each password array to the shell for clearing. Verify the real service's duplicate and invalid-input behavior against the shell messages.
+- [x] Implement `AppPorts.Reports` by delegating to `ReportRepository.findAll`, `insert` and `resolve`. Preserve SQL failures and the authorization outcome so the shell can show the right result.
+- [x] Implement the view adapters with `AccountView`, `FeedView`, `ReportForm` and `ReportDetails`. Bind each form's busy and message callbacks to that instance. Reuse the session feed so its selection can survive `setItems`.
 - [ ] Run `scripts/build.sh` and `scripts/run.sh` with JavaFX 17. Compile the actual feature packages. Keep the pinned model copies and fixture launcher out of the production build.
 
 ## Verify disposable PostgreSQL
