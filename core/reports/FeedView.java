@@ -67,6 +67,7 @@ public class FeedView {
         categoryBox.valueProperty().addListener((obs, old, now) -> applyFilters());
         statusBox.valueProperty().addListener((obs, old, now) -> applyFilters());
 
+        list.setAccessibleText("Reports");
         list.setCellFactory(view -> new ReportCell());
         list.setPlaceholder(new Label("No reports match these filters."));
         list.setOnKeyPressed(event -> {

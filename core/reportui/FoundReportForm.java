@@ -43,7 +43,7 @@ final class FoundReportForm {
     Node build(User user, Consumer<Item> onSave) {
         titleField.setPromptText("For example: Blue water bottle");
         descriptionArea.setPromptText("Describe it, but leave out one detail only the owner would know");
-        descriptionArea.setPrefRowCount(4);
+        descriptionArea.setPrefRowCount(3);
         descriptionArea.setWrapText(true);
         categoryBox.setItems(FXCollections.observableArrayList(ReportForm.CATEGORIES));
         categoryBox.setPromptText("Choose a category");
@@ -61,7 +61,7 @@ final class FoundReportForm {
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
-        grid.setVgap(10);
+        grid.setVgap(7);
         ColumnConstraints labelColumn = new ColumnConstraints();
         labelColumn.setMinWidth(150);
         ColumnConstraints fieldColumn = new ColumnConstraints();

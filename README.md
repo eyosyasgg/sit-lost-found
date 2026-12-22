@@ -78,7 +78,13 @@ A small example of how these fit together is `Item.markAsResolved(User actor)`. 
 
 Use JDK 17, JavaFX 17, Git and Bash. Run the scripts from the project root. Set `JAVAFX_LIB` to the JavaFX SDK's `lib` directory or put the JavaFX jars for your platform in `build/javafx17/`.
 
-### quick checks
+### Run the app
+
+Configure the database below, then run `scripts/run.sh`. This builds the merged JavaFX screens from `core/` and starts the application. The older `preview` command now uses the same sources and database. Both modes persist changes.
+
+Create a student account with a password of at least 12 characters. Use **File a report** for lost or found items. The feed defaults to open reports. Choose **Resolved** or **All** to see closed reports.
+
+### Test without a database
 
 ```sh
 scripts/test.sh
@@ -86,24 +92,11 @@ scripts/test-prep.sh
 scripts/run.sh prep
 ```
 
-The first command runs the small student and report tests in [testing](testing). The second checks navigation, background work and sign-out. The last opens a demo with fake data. Sign in with `student@example.invalid` and `demo`. These commands use model snapshots from Git and need no database. Fetch the full history and remote branches if a snapshot is missing.
+The first command compiles the production app and checks the student and report models. The second tests JavaFX registration, navigation, background work and sign-out. The last opens simplified fixture screens with in-memory data. Sign in with `student@example.invalid` and `demo`. No handoff files or Git snapshots are needed.
 
 For headless shell checks, set `MONOCLE_JAR` to a JavaFX 17 compatible TestFX Monocle jar. Set `JAVA` and `JAVAC` to select a specific JDK.
 
-### preview before merging
-
-The preview uses Eman's accounts at `336cc6e`, Natnael's staff code at `53aaad2`, Elias's forms at `0319722` and the local handoffs. Extract the two ZIPs into `handoffs/Eman/` and `handoffs/Sarda/` so each contains a `core/` directory. Git ignores these copies. The build combines them in a temporary folder.
-
-```sh
-scripts/test.sh preview
-scripts/run.sh preview
-```
-
-**Preview uses the configured database.** Use a disposable database for test registrations and reports. The test script only runs model checks.
-
-### after merging
-
-Run `scripts/test.sh production` and `scripts/run.sh` to use the merged sources in `core/`. The production build excludes handoffs and fixtures. See the [integration checklist](tests/INTEGRATION.md) before release.
+See the [database setup guide](sql/SETUP.md) and [integration checks](tests/INTEGRATION.md) for provisioning and testing.
 
 ### Configure and check the database connection
 

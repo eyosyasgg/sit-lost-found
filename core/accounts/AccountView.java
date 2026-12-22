@@ -10,6 +10,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
@@ -56,7 +58,7 @@ public class AccountView {
         retryField = password;
         focusLater(email);
 
-        return buildForm(title("Sign in"), email, password, submit, newMessage(),
+        return buildForm(title("SIT Lost & Found"), line("Sign in with your campus account"), email, password, submit, newMessage(),
                 link("Create a student account", onRegister));
     }
 
@@ -68,7 +70,7 @@ public class AccountView {
         TextField fullName = field("Full name");
         TextField email = field("Email");
         PasswordField password = passwordField();
-        password.setPromptText("Password (at least 12 characters)");
+        password.setPromptText("Password (at least " + AccountService.MIN_PASSWORD_LENGTH + " characters)");
         TextField phone = field("Phone number");
         TextField telegram = field("Telegram handle");
         TextField studentId = field("Student ID");
@@ -78,6 +80,11 @@ public class AccountView {
         Button submit = submitButton("Create account");
         submit.setOnAction(event -> {
             if (busy) {
+                return;
+            }
+            if (password.getLength() < AccountService.MIN_PASSWORD_LENGTH) {
+                showMessage("Password must be at least " + AccountService.MIN_PASSWORD_LENGTH + " characters.");
+                focusLater(password);
                 return;
             }
             int room = 0;
@@ -124,8 +131,8 @@ public class AccountView {
         }
         panel.setPadding(new Insets(24));
         panel.setAlignment(Pos.CENTER_LEFT);
-        panel.setMaxWidth(360);
-        return panel;
+        panel.setMaxWidth(400);
+        return scrollable(panel);
     }
 
     private static Label line(String text) {
@@ -210,8 +217,18 @@ public class AccountView {
         form = new VBox(10, children);
         form.setPadding(new Insets(24));
         form.setAlignment(Pos.CENTER_LEFT);
-        form.setMaxWidth(360);
+        form.setMaxWidth(400);
         form.setDisable(busy);
-        return form;
+        return scrollable(form);
+    }
+
+    private static Parent scrollable(VBox panel) {
+        panel.getStyleClass().add("account-card");
+        panel.setMaxHeight(VBox.USE_PREF_SIZE);
+        ScrollPane scroll = new ScrollPane(new StackPane(panel));
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        return scroll;
     }
 }

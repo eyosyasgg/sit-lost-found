@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public class AccountService {
 
-    private static final int MIN_PASSWORD_LENGTH = 12;
+    static final int MIN_PASSWORD_LENGTH = 12;
     private static final String DUPLICATE_SQL_STATE = "23505";
     private static final String DUPLICATE_MESSAGE =
             "That email or student ID is already registered.";

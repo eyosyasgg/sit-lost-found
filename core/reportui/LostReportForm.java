@@ -41,7 +41,7 @@ final class LostReportForm {
     Node build(User user, Consumer<Item> onSave) {
         titleField.setPromptText("For example: Black backpack");
         descriptionArea.setPromptText("Colour, brand, anything that makes it easy to recognise");
-        descriptionArea.setPrefRowCount(4);
+        descriptionArea.setPrefRowCount(3);
         descriptionArea.setWrapText(true);
         categoryBox.setItems(FXCollections.observableArrayList(ReportForm.CATEGORIES));
         categoryBox.setPromptText("Choose a category");
@@ -57,7 +57,7 @@ final class LostReportForm {
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
-        grid.setVgap(10);
+        grid.setVgap(7);
         ColumnConstraints labelColumn = new ColumnConstraints();
         labelColumn.setMinWidth(150);
         ColumnConstraints fieldColumn = new ColumnConstraints();

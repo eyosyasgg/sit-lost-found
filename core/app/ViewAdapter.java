@@ -25,8 +25,8 @@ final class ViewAdapter implements Views {
     public Form register(Consumer<RegisterRequest> submit, Runnable cancel) {
         AccountView view = new AccountView();
         Parent node = view.register(request -> submit.accept(new RegisterRequest(
-                request.fullName(), request.email(), request.password(), request.phone(),
-                request.telegram(), request.studentId(), request.dormBlock(), request.dormNumber())), cancel);
+                request.fullName(), request.email(), request.password(), request.phoneNumber(),
+                request.telegramTag(), request.studentId(), request.dormBlock(), request.dormNumber())), cancel);
         return new BoundForm(node, view::setBusy, view::showMessage);
     }
 

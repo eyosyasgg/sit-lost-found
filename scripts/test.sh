@@ -2,7 +2,7 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 
-mode=${1:-prep}
+mode=${1:-production}
 scripts/build.sh "$mode"
 mkdir -p build/testing
 "${JAVAC:-javac}" --release 17 -cp "build/$mode" -d build/testing testing/*.java

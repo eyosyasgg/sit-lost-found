@@ -1,6 +1,9 @@
 package tests;
 
+import core.accounts.AccountView;
 import core.app.AppPorts;
+import javafx.scene.Scene;
+import javafx.scene.control.PasswordField;
 import core.app.AppShell;
 import core.model.FoundItem;
 import core.model.Item;
@@ -38,6 +41,7 @@ public final class AppShellChecks {
         TestBackend backend = new TestBackend();
         TestViews views = new TestViews();
         try {
+            fx(() -> { checkRegistrationView(); return null; });
             AppShell shell = fx(() -> new AppShell(backend, backend, views, url -> views.openedPhoto = url));
             try {
                 checkNavigation(shell, backend, views);
@@ -48,6 +52,26 @@ public final class AppShellChecks {
             Platform.exit();
         }
         System.out.println("Passed model, account, report, threading, and sign-out checks.");
+    }
+
+    private static void checkRegistrationView() {
+        var submitted = new java.util.ArrayList<AccountView.RegistrationRequest>();
+        Parent form = new AccountView().register(submitted::add, () -> {});
+        new Scene(form, 540, 420);
+        form.applyCss();
+        form.layout();
+        PasswordField password = (PasswordField) form.lookup(".password-field");
+        Button submit = (Button) form.lookup(".button");
+        password.setText("too short");
+        submit.fire();
+        require(submitted.isEmpty(), "Short passwords must stay on the form");
+        require(form.lookupAll(".label").stream().anyMatch(node ->
+                node instanceof Label label && label.getText().contains("at least 12 characters")),
+                "Minimum password length shown");
+        password.setText("abcdefghijkl");
+        submit.fire();
+        require(submitted.size() == 1 && password.getText().isEmpty(), "Password submitted and cleared");
+        Arrays.fill(submitted.get(0).password(), '\0');
     }
 
     private static void checkModels() {

@@ -16,7 +16,9 @@ public final class SitApp extends Application {
         shell = new AppShell(new AccountAdapter(accounts), new ReportAdapter(new ReportRepository()),
                 new ViewAdapter(), getHostServices()::showDocument);
         stage.setTitle("SIT Campus Lost & Found");
-        stage.setScene(new Scene(shell.node(), 880, 700));
+        Scene scene = new Scene(shell.node(), 880, 700);
+        scene.getStylesheets().add(SitApp.class.getResource("app.css").toExternalForm());
+        stage.setScene(scene);
         stage.setMinWidth(540);
         stage.setMinHeight(420);
         stage.show();

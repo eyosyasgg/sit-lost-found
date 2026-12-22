@@ -1,0 +1,32 @@
+.root {
+    -fx-font-size: 14px;
+    -fx-base: #f1f5f9;
+    -fx-background: #f3f6fa;
+    -fx-accent: #116b68;
+    -fx-focus-color: #16817b;
+    -fx-faint-focus-color: #16817b22;
+}
+.label { -fx-text-fill: #19344b; }
+.account-card, .list-view {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #d5e0e9;
+    -fx-border-radius: 10;
+}
+.text-input, .combo-box, .button {
+    -fx-padding: 7 10;
+    -fx-background-radius: 5;
+}
+.button {
+    -fx-background-color: #155c60;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #10484c; }
+.button:focused { -fx-effect: dropshadow(gaussian, #109eae, 5, 0.45, 0, 0); }
+.hyperlink { -fx-text-fill: #116b68; }
+.list-view .list-cell:filled:selected { -fx-background-color: #ccece8; -fx-text-fill: #123b40; }
+.scroll-pane { -fx-background-color: transparent; }
+.text-input { -fx-prompt-text-fill: #596c7e; }
+.list-view .list-cell:empty { -fx-background-color: white; }
+.list-view .list-cell:filled { -fx-padding: 10 12; }
