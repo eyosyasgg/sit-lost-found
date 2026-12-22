@@ -1,9 +1,13 @@
 name: Desktop packages
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Rebuild and publish Windows and Linux from tag v1.1.0
+        type: boolean
+        default: false
   push:
     branches: [main]
-    tags: ['v1.1.0']
     paths:
       - '.github/workflows/desktop.yml'
       - 'core/**'
@@ -21,12 +25,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-2022, macos-15, macos-15-intel]
+        os: ${{ fromJSON(inputs.publish && '["ubuntu-22.04","windows-2022"]' || '["ubuntu-22.04","windows-2022","macos-15","macos-15-intel"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.publish && 'refs/tags/v1.1.0' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
@@ -45,7 +50,7 @@ jobs:
           compression-level: 0
 
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.1.0'
+    if: inputs.publish && github.ref == 'refs/heads/main'
     needs: package
     runs-on: ubuntu-latest
     permissions:
@@ -53,6 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.publish && 'refs/tags/v1.1.0' || github.sha }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -70,7 +76,22 @@ jobs:
         run: |
           unzip -tq SITLostFound-windows-x64.zip
           tar -tzf SITLostFound-linux-x64.tar.gz > /dev/null
+          python - <<'PYTHON'
+          import io, tarfile, zipfile
+          with zipfile.ZipFile("SITLostFound-windows-x64.zip") as win, tarfile.open("SITLostFound-linux-x64.tar.gz") as linux:
+              for names, read, launcher in [
+                  (win.namelist(), win.read, "/SITLostFound.exe"),
+                  (linux.getnames(), lambda name: linux.extractfile(name).read(), "/bin/SITLostFound")
+              ]:
+                  assert not any(n.endswith((".env", "config.example")) for n in names)
+                  for suffix in (launcher, "/gson-2.13.2.jar", "/SITLostFound.jar"):
+                      path, = [n for n in names if n.endswith(suffix)]
+                  assert any("/runtime/bin/java" in n for n in names)
+                  with zipfile.ZipFile(io.BytesIO(read(path))) as app:
+                      assert "core/app/CampusApi.class" in app.namelist()
+                      assert all(n.startswith(("core/", "META-INF/")) for n in app.namelist())
+          PYTHON
           sha256sum SITLostFound-windows-x64.zip SITLostFound-linux-x64.tar.gz > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
+          gh release create v1.1.0 --verify-tag --latest \
             --title "SIT Lost & Found 1.1.0 – Shared campus accounts" \
             --notes-file ../packaging/RELEASE.md SITLostFound-windows-x64.zip SITLostFound-linux-x64.tar.gz SHA256SUMS
