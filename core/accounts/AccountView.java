@@ -16,10 +16,11 @@ public class AccountView {
 
     public record SignInRequest(String email, char[] password) {}
 
-    private TextField emailField;
-    private PasswordField passwordField;
-    private Button submitButton;
-    private Hyperlink registerLink;
+    public record RegistrationRequest(String fullName, String email, char[] password,
+                                      String phoneNumber, String telegramTag,
+                                      String studentId, String dormBlock, int dormNumber) {}
+
+    private VBox form;
     private Label messageLabel;
     private boolean busy;
 
@@ -28,52 +29,69 @@ public class AccountView {
             throw new IllegalArgumentException("Sign-in callbacks are required.");
         }
 
-        Label title = new Label("Sign in");
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        TextField email = field("Email");
+        PasswordField password = passwordField();
 
-        emailField = new TextField();
-        emailField.setPromptText("Email");
-
-        passwordField = new PasswordField();
-        passwordField.setPromptText("Password");
-
-        submitButton = new Button("Sign in");
-        submitButton.setDefaultButton(true);
-        submitButton.setMaxWidth(Double.MAX_VALUE);
-        submitButton.setOnAction(event -> {
+        Button submit = submitButton("Sign in");
+        submit.setOnAction(event -> {
             if (busy) {
                 return;
             }
-            char[] password = passwordField.getText().toCharArray();
-            passwordField.clear();
-            onSubmit.accept(new SignInRequest(emailField.getText().trim(), password));
+            char[] secret = password.getText().toCharArray();
+            password.clear();
+            onSubmit.accept(new SignInRequest(email.getText().trim(), secret));
         });
 
-        messageLabel = new Label();
-        messageLabel.setWrapText(true);
+        return buildForm(title("Sign in"), email, password, submit, newMessage(),
+                link("Create a student account", onRegister));
+    }
 
-        registerLink = new Hyperlink("Create a student account");
-        registerLink.setOnAction(event -> {
-            if (!busy) {
-                onRegister.run();
+    public Parent register(Consumer<RegistrationRequest> onSubmit, Runnable onSignIn) {
+        if (onSubmit == null || onSignIn == null) {
+            throw new IllegalArgumentException("Registration callbacks are required.");
+        }
+
+        TextField fullName = field("Full name");
+        TextField email = field("Email");
+        PasswordField password = passwordField();
+        password.setPromptText("Password (at least 12 characters)");
+        TextField phone = field("Phone number");
+        TextField telegram = field("Telegram handle");
+        TextField studentId = field("Student ID");
+        TextField dormBlock = field("Dorm block (leave empty if off-campus)");
+        TextField dormNumber = field("Room number (leave empty if off-campus)");
+
+        Button submit = submitButton("Create account");
+        submit.setOnAction(event -> {
+            if (busy) {
+                return;
             }
+            int room = 0;
+            String roomText = dormNumber.getText().trim();
+            if (!roomText.isEmpty()) {
+                try {
+                    room = Integer.parseInt(roomText);
+                } catch (NumberFormatException e) {
+                    showMessage("Room number must be a whole number.");
+                    return;
+                }
+            }
+            char[] secret = password.getText().toCharArray();
+            password.clear();
+            onSubmit.accept(new RegistrationRequest(fullName.getText(), email.getText(), secret,
+                    phone.getText(), telegram.getText(), studentId.getText(),
+                    dormBlock.getText(), room));
         });
 
-        VBox form = new VBox(10, title, emailField, passwordField, submitButton, messageLabel, registerLink);
-        form.setPadding(new Insets(24));
-        form.setAlignment(Pos.CENTER_LEFT);
-        form.setMaxWidth(360);
-        setBusy(busy);
-        return form;
+        return buildForm(title("Create a student account"), fullName, email, password, phone,
+                telegram, studentId, dormBlock, dormNumber, submit, newMessage(),
+                link("Back to sign in", onSignIn));
     }
 
     public void setBusy(boolean busy) {
         this.busy = busy;
-        if (submitButton != null) {
-            emailField.setDisable(busy);
-            passwordField.setDisable(busy);
-            submitButton.setDisable(busy);
-            registerLink.setDisable(busy);
+        if (form != null) {
+            form.setDisable(busy);
         }
     }
 
@@ -81,5 +99,55 @@ public class AccountView {
         if (messageLabel != null) {
             messageLabel.setText(message == null ? "" : message);
         }
+    }
+
+    private static Label title(String text) {
+        Label title = new Label(text);
+        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+        return title;
+    }
+
+    private static TextField field(String prompt) {
+        TextField field = new TextField();
+        field.setPromptText(prompt);
+        return field;
+    }
+
+    private static PasswordField passwordField() {
+        PasswordField field = new PasswordField();
+        field.setPromptText("Password");
+        return field;
+    }
+
+    private static Button submitButton(String text) {
+        Button button = new Button(text);
+        button.setDefaultButton(true);
+        button.setMaxWidth(Double.MAX_VALUE);
+        return button;
+    }
+
+    private Label newMessage() {
+        messageLabel = new Label();
+        messageLabel.setWrapText(true);
+        return messageLabel;
+    }
+
+    private Hyperlink link(String text, Runnable action) {
+        Hyperlink link = new Hyperlink(text);
+        link.setOnAction(event -> {
+            if (!busy) {
+                action.run();
+            }
+        });
+        return link;
+    }
+
+    private Parent buildForm(javafx.scene.Node... children) {
+        form = new VBox(10, children);
+        form.setPadding(new Insets(24));
+        form.setAlignment(Pos.CENTER_LEFT);
+        form.setMaxWidth(360);
+        form.setDisable(busy);
+        return form;
     }
 }
