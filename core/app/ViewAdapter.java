@@ -1,5 +1,6 @@
 package core.app;
 
+import java.nio.file.Path;
 import core.accounts.AccountView;
 import core.app.AppPorts.*;
 import core.model.Item;
@@ -10,6 +11,7 @@ import core.reportui.ReportForm;
 import javafx.scene.Parent;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 final class ViewAdapter implements Views {
@@ -41,7 +43,7 @@ final class ViewAdapter implements Views {
     }
 
     @Override
-    public Form reportForm(User user, Consumer<Item> save, Runnable cancel) {
+    public Form reportForm(User user, BiConsumer<Item, Path> save, Runnable cancel) {
         ReportForm view = new ReportForm();
         return new BoundForm(view.create(user, save, cancel), view::setBusy, view::showMessage);
     }

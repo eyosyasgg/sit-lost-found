@@ -84,6 +84,14 @@ Configure the database below, then run `scripts/run.sh`. This builds the merged 
 
 Create a student account with a password of at least 12 characters. Use **File a report** for lost or found items. The feed defaults to open reports. Choose **Resolved** or **All** to see closed reports.
 
+### Add a photo
+
+On either report form, use **Choose photo** to attach a JPEG or PNG up to 5 MB, or paste a web link. **Remove photo** cancels the file selection. The upload starts when you submit. Uploaded photos appear in the feed and details. External links open only when clicked.
+
+For a new Supabase project, create a **private** bucket named `sit-report-photos` with a 5 MB limit and MIME types `image/jpeg,image/png`. After the four database setup scripts, run [05_report_photos.sql](sql/05_report_photos.sql) as the database administrator. This optional script requires Supabase Storage. Skip it on standalone PostgreSQL. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the local `.env` using the same project as the JDBC connection. Keep secret and service-role keys out of the desktop app.
+
+The JDBC role reserves a random name for ten minutes. The app checks the file type and dimensions, re-encodes the pixels without metadata and saves a `sit-photo:` reference in `image_url`. Files are shared with everyone who can browse reports. Anyone with the publishable key and exact object path can also retrieve that image. Do not include sensitive details or answers to ownership questions. If a report insert fails, the app attempts to remove the unlinked upload. An interrupted transfer or failed cleanup can leave a file for the bucket administrator to review.
+
 ### Test without a database
 
 ```sh
@@ -92,7 +100,7 @@ scripts/test-prep.sh
 scripts/run.sh prep
 ```
 
-The first command compiles the production app and checks the student and report models. The second tests JavaFX registration, navigation, background work and sign-out. The last opens simplified fixture screens with in-memory data. Sign in with `student@example.invalid` and `demo`. No handoff files or Git snapshots are needed.
+The first command compiles the production app and checks the student and report models and photo validation. The second tests JavaFX registration, navigation, background work and sign-out. The last opens simplified fixture screens with in-memory data. Sign in with `student@example.invalid` and `demo`. No handoff files or Git snapshots are needed.
 
 For headless shell checks, set `MONOCLE_JAR` to a JavaFX 17 compatible TestFX Monocle jar. Set `JAVA` and `JAVAC` to select a specific JDK.
 

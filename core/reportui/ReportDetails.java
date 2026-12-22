@@ -8,6 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.function.Consumer;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -107,12 +109,21 @@ public class ReportDetails {
         row = addRow(grid, row, "Reported on",
                 item.getCreatedAt() == null ? null : WHEN.format(item.getCreatedAt()));
 
-        VBox content = new VBox(16, header, grid);
+        var picture = ReportPhotos.picture(item, 208);
+        VBox content = new VBox(16);
+        if (picture == null) {
+            content.getChildren().add(header);
+        } else {
+            HBox summary = new HBox(20, picture, header);
+            summary.setAlignment(Pos.CENTER_LEFT);
+            content.getChildren().add(summary);
+        }
+        content.getChildren().add(grid);
         content.setPadding(new Insets(16));
 
         // ----- optional photo: a button only for a valid http/https link -----
         String photo = item.getImageUrl();
-        if (photo != null && !photo.isBlank()) {
+        if (picture == null && photo != null && !photo.isBlank()) {
             String link = photo.trim();
             if (ReportForm.photoLinkProblem(link) != null) {
                 content.getChildren().add(new Label("Photo link: this is not a valid web address, so it cannot be opened."));

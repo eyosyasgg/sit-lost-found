@@ -1,9 +1,10 @@
 package core.reportui;
 
+import java.nio.file.Path;
 import core.model.FoundItem;
 import core.model.Item;
 import core.model.User;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import javafx.collections.FXCollections;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -29,7 +30,7 @@ final class FoundReportForm {
     private final TextArea descriptionArea = new TextArea();
     private final ComboBox<String> categoryBox = new ComboBox<>();
     private final TextField locationField = new TextField();
-    private final TextField photoField = new TextField();
+    private final PhotoField photoField = new PhotoField();
     private final TextField dropoffField = new TextField();
     private final TextField questionField = new TextField();
     private final Label questionNote = new Label(
@@ -40,7 +41,7 @@ final class FoundReportForm {
     private boolean submitted;
     private final Button submitButton = new Button("Submit found report");
 
-    Node build(User user, Consumer<Item> onSave) {
+    Node build(User user, BiConsumer<Item, Path> onSave) {
         titleField.setPromptText("For example: Blue water bottle");
         descriptionArea.setPromptText("Describe it, but leave out one detail only the owner would know");
         descriptionArea.setPrefRowCount(3);
@@ -49,7 +50,6 @@ final class FoundReportForm {
         categoryBox.setPromptText("Choose a category");
         categoryBox.setMaxWidth(Double.MAX_VALUE);
         locationField.setPromptText("Where did you find it?");
-        photoField.setPromptText("https://... (optional)");
         dropoffField.setPromptText("Leave empty if you still have it (With finder)");
         questionField.setPromptText("Something only the owner would know (optional)");
         questionNote.setWrapText(true);
@@ -77,7 +77,7 @@ final class FoundReportForm {
         grid.add(categoryBox, 1, row++);
         grid.add(new Label("Found at *"), 0, row);
         grid.add(locationField, 1, row++);
-        grid.add(new Label("Photo link"), 0, row);
+        grid.add(new Label("Photo"), 0, row);
         grid.add(photoField, 1, row++);
         grid.add(new Label("Drop-off location"), 0, row);
         grid.add(dropoffField, 1, row++);
@@ -89,7 +89,7 @@ final class FoundReportForm {
         return grid;
     }
 
-    private void submit(User user, Consumer<Item> onSave) {
+    private void submit(User user, BiConsumer<Item, Path> onSave) {
         // One submit at a time: ignore clicks while busy or while the App is still answering.
         if (busy || submitted) {
             return;
@@ -98,7 +98,7 @@ final class FoundReportForm {
         String description = clean(descriptionArea.getText());
         String category = categoryBox.getValue();
         String location = clean(locationField.getText());
-        String photo = clean(photoField.getText());
+        String photo = photoField.link();
 
         if (title.isEmpty()) {
             complain("Please enter a title.", titleField);
@@ -135,7 +135,7 @@ final class FoundReportForm {
         }
         statusLabel.setText("");
         submitted = true;
-        onSave.accept(item);
+        onSave.accept(item, photoField.file());
     }
 
     /**

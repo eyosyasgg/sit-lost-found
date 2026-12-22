@@ -9,3 +9,4 @@ mkdir -p build/testing
 for test in StudentTest ReportTest; do
     "${JAVA:-java}" -ea -cp "build/testing:build/$mode" "testing.$test"
 done
+"${JAVA:-java}" -ea -cp "build/testing:build/$mode" core.reports.PhotoFileTest

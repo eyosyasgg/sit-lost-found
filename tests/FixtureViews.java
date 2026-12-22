@@ -1,5 +1,6 @@
 package tests;
 
+import java.nio.file.Path;
 import core.app.AppPorts;
 import core.model.FoundItem;
 import core.model.Item;
@@ -15,6 +16,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 final class FixtureViews implements AppPorts.Views {
@@ -77,13 +79,13 @@ final class FixtureViews implements AppPorts.Views {
     }
 
     @Override
-    public AppPorts.Form reportForm(User user, Consumer<Item> save, Runnable cancel) {
+    public AppPorts.Form reportForm(User user, BiConsumer<Item, Path> save, Runnable cancel) {
         TextField title = field("Title", "Demo report");
         return new DemoForm("File a demo report", title,
                 button("Save lost report", () -> save.accept(new LostItem(
-                        user, title.getText(), "Demo item", "Other", "Library", null, "Today", false))),
+                        user, title.getText(), "Demo item", "Other", "Library", null, "Today", false), null)),
                 button("Save found report", () -> save.accept(new FoundItem(
-                        user, title.getText(), "Demo item", "Other", "Library", null, "With finder", null))),
+                        user, title.getText(), "Demo item", "Other", "Library", null, "With finder", null), null)),
                 button("Cancel", cancel));
     }
 

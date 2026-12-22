@@ -174,7 +174,8 @@ public final class AppShell implements AutoCloseable {
         if (sessionFeed == null) {
             long originSession = session;
             sessionFeed = views.feed(item -> {
-                if (session == originSession && available(screen) && root.getCenter() == sessionFeed.node()) {
+                // Opening a visible row supersedes an in-flight refresh via nextScreen().
+                if (!closed && session == originSession && root.getCenter() == sessionFeed.node()) {
                     details(item);
                 }
             });
@@ -191,16 +192,18 @@ public final class AppShell implements AutoCloseable {
 
     private void reportForm() {
         long origin = nextScreen();
-        Form form = views.reportForm(user, item -> {
+        Form form = views.reportForm(user, (item, file) -> {
             if (!available(origin)) {
                 return;
             }
             setFormBusy(true);
             submit(origin, () -> {
-                reports.insert(item);
+                reports.insert(item, file);
                 return null;
             }, ignored -> showFeed("Report saved."),
-                    failure -> showFormResult("Could not save your report. Try again."));
+                    failure -> showFormResult(failure instanceof ReportAdapter.PhotoFailure
+                            ? "Photo upload failed. Check your connection or choose a JPEG or PNG up to 5 MB."
+                            : "Could not save your report. Try again."));
         }, () -> {
             if (available(origin)) {
                 showFeed("");

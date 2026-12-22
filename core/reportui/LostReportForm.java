@@ -1,9 +1,10 @@
 package core.reportui;
 
+import java.nio.file.Path;
 import core.model.Item;
 import core.model.LostItem;
 import core.model.User;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import javafx.collections.FXCollections;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -31,14 +32,14 @@ final class LostReportForm {
     private final ComboBox<String> categoryBox = new ComboBox<>();
     private final TextField locationField = new TextField();
     private final TextField lastSeenField = new TextField();
-    private final TextField photoField = new TextField();
+    private final PhotoField photoField = new PhotoField();
     private final CheckBox urgentBox = new CheckBox("This is urgent (for example an ID, keys or a medical item)");
     private final Label statusLabel = new Label();
     private boolean busy;
     private boolean submitted;
     private final Button submitButton = new Button("Submit lost report");
 
-    Node build(User user, Consumer<Item> onSave) {
+    Node build(User user, BiConsumer<Item, Path> onSave) {
         titleField.setPromptText("For example: Black backpack");
         descriptionArea.setPromptText("Colour, brand, anything that makes it easy to recognise");
         descriptionArea.setPrefRowCount(3);
@@ -48,7 +49,6 @@ final class LostReportForm {
         categoryBox.setMaxWidth(Double.MAX_VALUE);
         locationField.setPromptText("Where do you think you lost it?");
         lastSeenField.setPromptText("For example: Tuesday around 3 PM (optional)");
-        photoField.setPromptText("https://... (optional)");
 
         statusLabel.setStyle("-fx-text-fill: #b00020;");
         statusLabel.setWrapText(true);
@@ -75,7 +75,7 @@ final class LostReportForm {
         grid.add(locationField, 1, row++);
         grid.add(new Label("Last seen time"), 0, row);
         grid.add(lastSeenField, 1, row++);
-        grid.add(new Label("Photo link"), 0, row);
+        grid.add(new Label("Photo"), 0, row);
         grid.add(photoField, 1, row++);
         grid.add(urgentBox, 1, row++);
         grid.add(statusLabel, 1, row++);
@@ -83,7 +83,7 @@ final class LostReportForm {
         return grid;
     }
 
-    private void submit(User user, Consumer<Item> onSave) {
+    private void submit(User user, BiConsumer<Item, Path> onSave) {
         // One submit at a time: ignore clicks while busy or while the App is still answering.
         if (busy || submitted) {
             return;
@@ -92,7 +92,7 @@ final class LostReportForm {
         String description = clean(descriptionArea.getText());
         String category = categoryBox.getValue();
         String location = clean(locationField.getText());
-        String photo = clean(photoField.getText());
+        String photo = photoField.link();
 
         if (title.isEmpty()) {
             complain("Please enter a title.", titleField);
@@ -129,7 +129,7 @@ final class LostReportForm {
         }
         statusLabel.setText("");
         submitted = true;
-        onSave.accept(item);
+        onSave.accept(item, photoField.file());
     }
 
     /**

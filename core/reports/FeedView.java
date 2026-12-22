@@ -1,6 +1,7 @@
 package core.reports;
 
 import core.model.Item;
+import core.reportui.ReportPhotos;
 import core.model.LostItem;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -209,6 +210,7 @@ public class FeedView {
         private final Label title = new Label();
         private final Label details = new Label();
         private final VBox content;
+        private final HBox row = new HBox(14);
 
         ReportCell() {
             type.setStyle("-fx-font-weight: bold;");
@@ -217,7 +219,8 @@ public class FeedView {
             details.setStyle("-fx-opacity: 0.75;");
             HBox heading = new HBox(8, type, urgent, title);
             heading.setAlignment(Pos.CENTER_LEFT);
-            content = new VBox(2, heading, details);
+            content = new VBox(5, heading, details);
+            row.setAlignment(Pos.CENTER_LEFT);
         }
 
         @Override
@@ -237,7 +240,11 @@ public class FeedView {
             urgent.setManaged(isUrgent);
             title.setText(item.getTitle());
             details.setText(item.getLocation() + "  ·  " + status);
-            setGraphic(content);
+            var picture = ReportPhotos.picture(item, 68);
+            row.getChildren().clear();
+            if (picture != null) row.getChildren().add(picture);
+            row.getChildren().add(content);
+            setGraphic(row);
             setAccessibleText(item.getReportType() + (isUrgent ? ", urgent" : "") + ", "
                     + item.getTitle() + ", " + item.getLocation() + ", " + status);
         }

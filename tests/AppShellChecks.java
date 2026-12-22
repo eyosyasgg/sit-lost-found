@@ -1,6 +1,8 @@
 package tests;
 
+import java.nio.file.Path;
 import core.accounts.AccountView;
+import core.reportui.DemoPhotos;
 import core.app.AppPorts;
 import javafx.scene.Scene;
 import javafx.scene.control.PasswordField;
@@ -29,6 +31,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public final class AppShellChecks {
@@ -41,7 +44,11 @@ public final class AppShellChecks {
         TestBackend backend = new TestBackend();
         TestViews views = new TestViews();
         try {
-            fx(() -> { checkRegistrationView(); return null; });
+            fx(() -> {
+                checkRegistrationView();
+                checkDemoPhotos();
+                return null;
+            });
             AppShell shell = fx(() -> new AppShell(backend, backend, views, url -> views.openedPhoto = url));
             try {
                 checkNavigation(shell, backend, views);
@@ -52,6 +59,22 @@ public final class AppShellChecks {
             Platform.exit();
         }
         System.out.println("Passed model, account, report, threading, and sign-out checks.");
+    }
+
+    private static void checkDemoPhotos() {
+        var tiles = new java.util.HashSet<javafx.geometry.Rectangle2D>();
+        for (int i = 0; i < 21; i++) {
+            var item = new LostItem("sit-demo-v1-" + i, STUDENT.getId(), "Demo", "contact",
+                    "Keys", "Brass", "Keys", "Lab", null, false, LocalDateTime.now(), "Today", false);
+            var picture = DemoPhotos.picture(item, 68);
+            require(picture != null && !picture.getImage().isError(), "Demo photo loaded");
+            var area = picture.getViewport();
+            require(tiles.add(area) && area.getMaxX() <= picture.getImage().getWidth()
+                    && area.getMaxY() <= picture.getImage().getHeight(), "Unique demo photo in bounds");
+            item.setImageUrl(PHOTO);
+            require(DemoPhotos.picture(item, 68) == null, "Explicit report photo takes precedence");
+        }
+        require(DemoPhotos.picture(lostReport(), 68) == null, "Regular reports have no sample picture");
     }
 
     private static void checkRegistrationView() {
@@ -131,19 +154,25 @@ public final class AppShellChecks {
         Item lost = lostReport();
         TestForm reportForm = fx(() -> views.form);
         backend.failSave = true;
-        fx(() -> { views.save.accept(lost); return null; });
+        fx(() -> { views.save.accept(lost, null); return null; });
         awaitFx(() -> views.form.message.contains("Could not save"));
         require(fx(() -> views.form == reportForm && !views.form.busy), "Failed save retained the form");
         backend.failSave = false;
-        fx(() -> { views.save.accept(lost); return null; });
+        fx(() -> { views.save.accept(lost, null); return null; });
         awaitFx(() -> views.items != null && views.items.contains(lost));
         require(backend.reads > firstRead, "Save refreshed persisted reports");
 
         click(shell, "File a report");
         Item found = new FoundItem(STUDENT, "Scarf", "Wool", "Clothing", "Cafeteria", null);
-        fx(() -> { views.save.accept(found); return null; });
+        fx(() -> { views.save.accept(found, null); return null; });
         awaitFx(() -> views.items != null && views.items.containsAll(List.of(lost, found)));
+        backend.gate = new CountDownLatch(1);
+        backend.readStarted = new CountDownLatch(1);
+        click(shell, "Browse reports");
+        require(backend.readStarted.await(5, TimeUnit.SECONDS), "Refresh started");
         fx(() -> { views.open.accept(lost); return null; });
+        backend.gate.countDown();
+        require(fx(() -> views.photo != null), "Visible report opens during refresh");
         fx(() -> { views.photo.accept(PHOTO); views.photo.accept("file:/tmp/example"); return null; });
         require(fx(() -> PHOTO.equals(views.openedPhoto)), "Only HTTP(S) photo links reach the opener");
         require(fx(() -> status(shell).contains("invalid")), "Invalid photo link feedback");
@@ -268,11 +297,11 @@ public final class AppShellChecks {
         }
 
         @Override
-        public void insert(Item report) throws SQLException {
+        public void insert(Item report, Path file) throws SQLException {
             if (failSave) {
                 throw new SQLException("Fixture insert failed");
             }
-            backend.insert(report);
+            backend.insert(report, file);
         }
 
         @Override
@@ -291,7 +320,7 @@ public final class AppShellChecks {
         private Consumer<AppPorts.SignInRequest> signIn;
         private Consumer<AppPorts.RegisterRequest> register;
         private Consumer<Item> open;
-        private Consumer<Item> save;
+        private BiConsumer<Item, Path> save;
         private Consumer<String> photo;
         private Runnable go;
         private Runnable resolve;
@@ -335,7 +364,7 @@ public final class AppShellChecks {
         }
 
         @Override
-        public AppPorts.Form reportForm(User user, Consumer<Item> saveReport, Runnable cancel) {
+        public AppPorts.Form reportForm(User user, BiConsumer<Item, Path> saveReport, Runnable cancel) {
             require(user == STUDENT, "Report form actor");
             save = saveReport;
             return form = new TestForm();

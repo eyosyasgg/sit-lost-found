@@ -1,11 +1,12 @@
 package core.reportui;
 
+import java.nio.file.Path;
 import core.model.Item;
 import core.model.User;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -42,7 +43,7 @@ public class ReportForm {
             "The photo link must be a full web address starting with http:// or https://.";
 
     private User user;
-    private Consumer<Item> onSave;
+    private BiConsumer<Item, Path> onSave;
     private Runnable onCancel;
 
     private ComboBox<String> typeBox;
@@ -64,7 +65,7 @@ public class ReportForm {
      * @param onSave   called with the new Item when a valid report is submitted
      * @param onCancel called when the user presses Cancel
      */
-    public Parent create(User user, Consumer<Item> onSave, Runnable onCancel) {
+    public Parent create(User user, BiConsumer<Item, Path> onSave, Runnable onCancel) {
         if (user == null) {
             throw new IllegalArgumentException("A signed-in user is required to make a report.");
         }

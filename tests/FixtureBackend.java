@@ -1,5 +1,6 @@
 package tests;
 
+import java.nio.file.Path;
 import core.app.AppPorts;
 import core.model.Item;
 import core.model.Student;
@@ -57,7 +58,7 @@ final class FixtureBackend implements AppPorts.Accounts, AppPorts.Reports {
     }
 
     @Override
-    public void insert(Item report) {
+    public void insert(Item report, Path file) {
         requireBackgroundThread();
         reports.add(report);
     }

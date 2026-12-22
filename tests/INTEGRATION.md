@@ -32,4 +32,10 @@ These passed using additional local test harnesses. The two scripts above do not
 
 ## Supabase
 
-Read-only diagnostics on PostgreSQL 17.12 passed 28 column checks and 21 role and object checks from [verify.sql](../sql/verify.sql). The connection used `sit_app`. Live registration, report writes and resolution were not exercised on Supabase.
+Read-only diagnostics on PostgreSQL 17.12 passed 28 column checks and 21 role and object checks from [verify.sql](../sql/verify.sql). The connection used `sit_app`. Those checks were read-only. The subsequent photo test used the live project as described below.
+
+## Direct photo uploads
+
+The live JavaFX test used a demo student and the private Supabase bucket. It submitted a lost report with a PNG and a found report with a JPEG, restarted the process, and checked both thumbnails and both detail images. The harness supplied the selected paths directly to the form. To check the native file dialog manually, choose a picture, remove it, then choose again and submit. Check that cancelling the dialog leaves the previous link unchanged.
+
+The Storage checks verified that a temporary unlinked upload could be removed, public and missing-header reads failed, bucket listing returned no names, and an unreserved upload failed. The two labeled demo reports remain available for inspection.

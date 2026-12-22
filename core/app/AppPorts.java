@@ -1,5 +1,6 @@
 package core.app;
 
+import java.nio.file.Path;
 import core.model.Item;
 import core.model.User;
 import javafx.scene.Parent;
@@ -7,6 +8,7 @@ import javafx.scene.Parent;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /** Contracts between app navigation and the feature views and services. */
@@ -31,7 +33,7 @@ public final class AppPorts {
     public interface Reports {
         List<Item> findAll() throws SQLException;
 
-        void insert(Item report) throws SQLException;
+        void insert(Item report, Path file) throws SQLException;
 
         Item resolve(String id, User actor) throws SQLException;
     }
@@ -45,7 +47,7 @@ public final class AppPorts {
 
         Feed feed(Consumer<Item> open);
 
-        Form reportForm(User user, Consumer<Item> save, Runnable cancel);
+        Form reportForm(User user, BiConsumer<Item, Path> save, Runnable cancel);
 
         Parent reportDetails(Item item, User user, Runnable resolve, Consumer<String> openPhoto);
     }
