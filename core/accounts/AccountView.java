@@ -1,5 +1,6 @@
 package core.accounts;
 
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -8,6 +9,7 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.VBox;
 
 import java.util.function.Consumer;
@@ -22,6 +24,7 @@ public class AccountView {
 
     private VBox form;
     private Label messageLabel;
+    private javafx.scene.Node retryField;
     private boolean busy;
 
     public Parent signIn(Consumer<SignInRequest> onSubmit, Runnable onRegister) {
@@ -41,6 +44,9 @@ public class AccountView {
             password.clear();
             onSubmit.accept(new SignInRequest(email.getText().trim(), secret));
         });
+
+        retryField = password;
+        focusLater(email);
 
         return buildForm(title("Sign in"), email, password, submit, newMessage(),
                 link("Create a student account", onRegister));
@@ -73,6 +79,7 @@ public class AccountView {
                     room = Integer.parseInt(roomText);
                 } catch (NumberFormatException e) {
                     showMessage("Room number must be a whole number.");
+                    focusLater(dormNumber);
                     return;
                 }
             }
@@ -82,6 +89,9 @@ public class AccountView {
                     phone.getText(), telegram.getText(), studentId.getText(),
                     dormBlock.getText(), room));
         });
+
+        retryField = password;
+        focusLater(fullName);
 
         return buildForm(title("Create a student account"), fullName, email, password, phone,
                 telegram, studentId, dormBlock, dormNumber, submit, newMessage(),
@@ -93,11 +103,17 @@ public class AccountView {
         if (form != null) {
             form.setDisable(busy);
         }
+        if (!busy) {
+            focusLater(retryField);
+        }
     }
 
     public void showMessage(String message) {
         if (messageLabel != null) {
             messageLabel.setText(message == null ? "" : message);
+            if (!busy) {
+                focusLater(retryField);
+            }
         }
     }
 
@@ -139,7 +155,19 @@ public class AccountView {
                 action.run();
             }
         });
+        link.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                link.fire();
+                event.consume();
+            }
+        });
         return link;
+    }
+
+    private static void focusLater(javafx.scene.Node node) {
+        if (node != null) {
+            Platform.runLater(node::requestFocus);
+        }
     }
 
     private Parent buildForm(javafx.scene.Node... children) {
