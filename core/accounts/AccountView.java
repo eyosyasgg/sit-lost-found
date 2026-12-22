@@ -42,6 +42,12 @@ public class AccountView {
             if (busy) {
                 return;
             }
+            if (email.getText().isBlank() || password.getText().isEmpty()) {
+                showMessage("Enter your email and password.");
+                focusLater(email.getText().isBlank() ? email : password);
+                return;
+            }
+            showMessage("");
             char[] secret = password.getText().toCharArray();
             password.clear();
             onSubmit.accept(new SignInRequest(email.getText().trim(), secret));

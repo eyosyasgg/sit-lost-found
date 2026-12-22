@@ -28,10 +28,9 @@ public class AccountService {
     }
 
     /**
-     * Registers a new student. Invalid input and duplicates throw
-     * IllegalArgumentException with a short message that is safe to show;
-     * other database errors are rethrown as SQLException. The password array
-     * is always cleared.
+     * Registers a new student. Invalid input throws IllegalArgumentException.
+     * A duplicate throws SQLException with SQLSTATE 23505, and other database
+     * errors are rethrown unchanged. The password array
      */
     public Student registerStudent(String fullName, String email, char[] password,
                                    String phone, String telegram, String studentId,
@@ -57,7 +56,7 @@ public class AccountService {
                 repository.insertStudent(student);
             } catch (SQLException e) {
                 if (DUPLICATE_SQL_STATE.equals(e.getSQLState())) {
-                    throw new IllegalArgumentException(DUPLICATE_MESSAGE, e);
+                    throw new SQLException(DUPLICATE_MESSAGE, DUPLICATE_SQL_STATE, e);
                 }
                 throw e;
             }
