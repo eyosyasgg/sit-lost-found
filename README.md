@@ -1,161 +1,132 @@
-# SIT Campus Lost & Found System
+# SIT Campus Lost & Found
 
-A Java desktop application that helps students and staff at **Shaggar Institute of Technology (SIT)** report, search for, and recover lost belongings on campus.
-
-This is the final group project for **CS2010: Object-Oriented Programming** (Fall 2026, Group 7, Department of Artificial Intelligence).
-
----
+A JavaFX desktop app for students and staff at **Shaggar Institute of Technology**. Report a missing item, search the campus feed, and contact the person who found it.
 
 ## Download and run
 
-Open [Desktop packages](https://github.com/eyosyasgg/sit-lost-found/actions/workflows/desktop.yml), select the latest successful run and download the artifact for your computer. GitHub requires sign-in to download run artifacts. Extract the outer ZIP and the archive inside it. Keep the extracted application folder together. Java and JavaFX are included.
+**Java and JavaFX are included.** Download one archive and extract it completely. Keep the launcher, application files, and runtime together.
 
-| Computer | Artifact suffix | Launch |
+| Platform | Download | Launch |
 |---|---|---|
-| Windows x64 | `windows-2022` | Double-click `SITLostFound/SITLostFound.exe` |
-| Linux x64 with GTK 3 | `ubuntu-22.04` | Run `./SITLostFound/bin/SITLostFound` |
-| Mac with Apple silicon | `macos-15` | Open `SITLostFound.app` |
-| Intel Mac | `macos-15-intel` | Open `SITLostFound.app` |
+| Windows x64 | [Windows ZIP · 88 MiB](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.0.0/SITLostFound-windows-x64.zip) | Select **Extract All**, open the `SITLostFound` folder, and double-click `SITLostFound.exe`. |
+| Linux x64 with GTK 3 | [Linux tar.gz · 98 MiB](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.0.0/SITLostFound-linux-x64.tar.gz) | From the extraction directory, run `./SITLostFound/bin/SITLostFound`. |
 
-These builds are unsigned. If your system blocks the app, use the source build below or ask your administrator. To share the app, send the whole platform archive. Do not send a configured `.env`.
+[Release notes](https://github.com/eyosyasgg/sit-lost-found/releases/tag/v1.0.0) · [SHA-256 checksums](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.0.0/SHA256SUMS) · [All releases](https://github.com/eyosyasgg/sit-lost-found/releases)
 
-**Try it immediately.** With no configuration, select **Sign in** with the prefilled demo account. Explore 21 illustrated reports, try **Library** in search, file a report with a photo, or mark one resolved. All demo changes reset on exit. Use sample information only. The offline credentials are `hana@example.invalid` and `campus-demo-1`.
+These builds are unsigned. If your system blocks the app, use the [source instructions](#run-from-source) or ask your administrator.
 
-**Connect a trusted workstation.** Copy the extracted `config.example` to `SITLostFound/.env` inside your home folder, then fill in the restricted database credentials and optional Storage settings below. On Windows the full path is `%USERPROFILE%\SITLostFound\.env`. On Linux and macOS it is `~/SITLostFound/.env`. Restart the app. Source builds read the repository's `.env` instead. Environment variables override file values. The live app connects directly to PostgreSQL, so anyone with these credentials can access shared data outside the UI. For a public deployment put database access behind an authenticated backend.
+<details>
+<summary>Linux terminal commands</summary>
 
-## Build an executable from source
-
-On a supported computer install a full JDK 21 with `jpackage`, Python 3.10 or later, and curl. From the repository root run:
+Run these commands in the directory containing the downloaded archive.
 
 ```sh
-python3 scripts/package.py
+mkdir -p sit-lost-found
+tar -xzf SITLostFound-linux-x64.tar.gz -C sit-lost-found
+./sit-lost-found/SITLostFound/bin/SITLostFound
 ```
 
-On Windows use `py -3 scripts/package.py`. The script downloads a checksum-pinned Azul Zulu 17 runtime with JavaFX, compiles the project, runs the model, photo and offline tests, and writes a native application archive to `dist/`. Runtime license files are included. The [desktop workflow](.github/workflows/desktop.yml) builds the same archives on all four systems. If a run has expired, a maintainer can run the workflow again.
+</details>
 
-## Why we built this
+<details>
+<summary>macOS development builds</summary>
 
-When something goes missing on campus, finding it usually means asking around, checking different offices, and hoping someone remembers seeing it. Our goal is to put all of that in one place. If you lose something, you post it. If you find something, you post that too. Anyone can search the listings, and once an item is back with its owner, the post gets closed.
+Sign in to GitHub, open [Desktop packages](https://github.com/eyosyasgg/sit-lost-found/actions/workflows/desktop.yml) and select a successful run. Download the `macos-15` artifact for Apple silicon or `macos-15-intel` for Intel. Extract the outer ZIP and the archive inside, then open `SITLostFound.app`. If the artifact has expired, [build a package locally](#build-a-desktop-package).
 
-## What it does
+</details>
 
-- **Report a lost item** with a title, description, category, the place you last saw it, and an optional photo. Losses like student IDs, keys, or phones can be flagged as urgent.
-- **Register a found item** and say where it is now, either still with you or dropped off at a security desk. Finders can add an optional verification question (for example, "What's on the lock screen?") so only the real owner can claim it.
-- **Search and filter** reports by keyword (matched against title, description, and location) and by category.
-- **See who to contact.** Every post automatically carries the reporter's name and contact details, so there's no need to type them in again.
-- **Close a case.** An item can be marked as resolved by the person who reported it, or by a staff member with retrieval approval rights. Nobody else can close it.
+## Try the offline demo
 
-## Tech stack
+On first launch, select **Sign in** with the prefilled account. The demo includes **21 illustrated reports** and works without a database or internet connection. Use sample information. Changes reset when you close the app.
 
-| Layer | Technology |
+| Demo email | Demo password |
 |---|---|
-| Language | Java |
-| User interface | JavaFX |
-| Data storage | Supabase (PostgreSQL) |
-| Version control | Git & GitHub |
+| `hana@example.invalid` | `campus-demo-1` |
 
-One rule shaped the whole design: **Java OOP is the heart of the project.** All business logic, such as validation, permissions, and search, lives in our Java classes. The database is only there to store and load data. We deliberately avoided pushing logic into SQL or Supabase features, so the interesting part of the system stays in code we wrote and can explain.
+![Offline feed showing lost and found reports with photos, search, category and status filters](docs/demo-feed.png)
 
-## How the code is organized
+1. **Browse reports.** Search for `Library` to find two open reports. Search matches titles, descriptions, and locations. Switch the status filter to **All** to include resolved cases.
+2. **File a report.** Choose lost or found, enter the item details, and optionally attach a JPEG or PNG up to 5 MB or paste a photo link. You can flag a lost item as urgent. For a found item, add a drop-off location and a question you can ask the owner.
+3. **Arrange a return.** Open a report for the reporter’s contact details. Verify ownership in person. The app lets the reporter or a staff member with retrieval approval mark the item as resolved.
 
-The core of the system is the `core.model` package. It holds the domain classes and does **not** import any UI library, so the same model can sit behind any interface we build on top of it.
+## Connected mode
 
-```
-core/model/
-├── User.java        abstract base for everyone on campus
-├── Student.java     extends User
-├── Staff.java       extends User
-├── Item.java        abstract base for every post
-├── LostItem.java    extends Item
-└── FoundItem.java   extends Item
-```
+For shared, persistent reports, configure a trusted workstation with PostgreSQL. The desktop app connects directly to the database. Anyone with the database credentials can access shared data outside the UI. Keep credentials private and use an authenticated backend before distributing live access to untrusted clients.
 
-### Users
+1. Follow the [database setup guide](sql/SETUP.md) to create the tables, restricted `sit_app` role, grants and indexes. For Supabase, use the [session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) with the login `sit_app.<project-ref>`.
+2. Copy the appropriate template to the location below. Create the parent directory if needed.
 
-`User` is an abstract class holding the shared identity and contact details: id, full name, email, password hash, phone number, and Telegram tag. Each subclass decides how it shows up in the app through `getDisplayBadge()`.
+   | Installation | Template | Configuration file |
+   |---|---|---|
+   | Windows package | `config.example` | `%USERPROFILE%\SITLostFound\.env` |
+   | Linux or macOS package | `config.example` | `~/SITLostFound/.env` |
+   | Source checkout | [`.env.example`](.env.example) | `.env` in the repository root |
 
-- **`Student`** adds a student ID, dorm block, and room number. Commuter students can be created without dorm details, in which case they default to "Off-Campus".
-- **`Staff`** adds a staff role (lecturer, lab assistant, admin, security, and so on) and a `canApproveRetrieval` flag. That flag is `false` by default, so moderation rights always have to be granted on purpose.
+3. Fill in `DB_URL`, `DB_USER`, and `DB_PASSWORD`. The file uses Java properties syntax. Environment variables override file values. Keep the password out of the URL. Never share a configured `.env` or use an administrator login in the desktop app.
+4. Restart the app and register a student account with a password of at least 12 characters. The demo login only works offline. Staff accounts are provisioned separately using the [staff CLI](core/staff/StaffProvisioner.java).
 
-### Items
+### Optional Supabase photo storage
 
-`Item` is the abstract base for every post in the feed. It stores the title, description, category, location, optional image, resolved status, and creation time. It also keeps a snapshot of the reporter's id, name, and contact info.
+Create a private bucket named `sit-report-photos`. Limit uploads to 5 MB and allow `image/jpeg` and `image/png`. After the four database scripts, run [05_report_photos.sql](sql/05_report_photos.sql) as the administrator. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for that project in your configuration file. Keep secret and service-role keys out of the app. Skip this step on standalone PostgreSQL and use photo links instead.
 
-- **`LostItem`** adds when the item was last seen and an urgency flag. Its report type is `LOST`.
-- **`FoundItem`** adds a drop-off location (defaults to "With finder") and an optional verification question. Its report type is `FOUND`.
-
-Both subclasses implement `getReportType()` and `getStatusSummary()` in their own way, so the feed can treat every post as an `Item` and still show the right details for each one.
-
-## OOP concepts in practice
-
-We tried to make each concept do real work rather than appear just for the sake of it.
-
-| Concept | Where you can see it |
-|---|---|
-| **Abstraction** | `User` and `Item` are abstract. They define what every user or post must be able to do, without saying how. |
-| **Inheritance** | `Student` and `Staff` extend `User`; `LostItem` and `FoundItem` extend `Item`. |
-| **Encapsulation** | All fields are private. Setters reject blank values with an `IllegalArgumentException`, and fields that should never change (like `id` and `createdAt`) are `final`. |
-| **Polymorphism** | `getDisplayBadge()`, `getReportType()`, and `getStatusSummary()` behave differently depending on the actual object. |
-| **Composition** | An `Item` is created from a `User` object. The constructor pulls the reporter's id, name, and contact info straight from it. |
-| **Constructor overloading and chaining** | Each class has one constructor for brand-new objects and another for rebuilding objects loaded from the database. `Student` and `Staff` chain with `this(...)` to fill in sensible defaults. |
-
-A small example of how these fit together is `Item.markAsResolved(User actor)`. It accepts any `User`, but only lets the call through if that user is the original reporter, or is a `Staff` member whose `canApproveRetrieval()` returns `true`. Anyone else gets a `SecurityException`.
+The app reserves a random object name for ten minutes, checks the image dimensions and type, and re-encodes the pixels without file metadata. Uploads appear in the feed and detail view. External links open only when clicked. Anyone with the publishable key and exact object path can also retrieve an image. Keep sensitive details and ownership answers out of photos. A failed save triggers cleanup, but an interrupted transfer can leave an unlinked file for the bucket administrator to review.
 
 ## Run from source
 
-For development use JDK 17 or later, JavaFX 17, Git and Bash. Run the scripts from the project root. Set `JAVAFX_LIB` to the JavaFX SDK's `lib` directory or put the JavaFX jars for your platform in `build/javafx17/`.
-
-### Run the app
-
-Configure the database below, then run `scripts/run.sh`. This builds the merged JavaFX screens from `core/` and starts the application. The older `preview` command now uses the same sources and database. With database settings, both modes persist changes. Without a config file or DB_URL, both use the offline demo.
-
-Create a student account with a password of at least 12 characters. Use **File a report** for lost or found items. The feed defaults to open reports. Choose **Resolved** or **All** to see closed reports.
-
-### Add a photo
-
-On either report form, use **Choose photo** to attach a JPEG or PNG up to 5 MB, or paste a web link. **Remove photo** cancels the file selection. The upload starts when you submit. Uploaded photos appear in the feed and details. External links open only when clicked.
-
-For a new Supabase project, create a **private** bucket named `sit-report-photos` with a 5 MB limit and MIME types `image/jpeg,image/png`. After the four database setup scripts, run [05_report_photos.sql](sql/05_report_photos.sql) as the database administrator. This optional script requires Supabase Storage. Skip it on standalone PostgreSQL. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in the local `.env` using the same project as the JDBC connection. Keep secret and service-role keys out of the desktop app.
-
-The JDBC role reserves a random name for ten minutes. The app checks the file type and dimensions, re-encodes the pixels without metadata and saves a `sit-photo:` reference in `image_url`. Files are shared with everyone who can browse reports. Anyone with the publishable key and exact object path can also retrieve that image. Do not include sensitive details or answers to ownership questions. If a report insert fails, the app attempts to remove the unlinked upload. An interrupted transfer or failed cleanup can leave a file for the bucket administrator to review.
-
-### Developer checks without a database
+Use JDK 17 or later, JavaFX 17, Git and Bash. Set `JAVAFX_LIB` to your platform’s JavaFX SDK `lib` directory or place the JavaFX jars in `build/javafx17/`. The PostgreSQL JDBC driver is included in `lib/`.
 
 ```sh
-scripts/test.sh
-scripts/test-prep.sh
-scripts/run.sh prep
+git clone https://github.com/eyosyasgg/sit-lost-found.git
+cd sit-lost-found
+export JAVAFX_LIB="/path/to/javafx-sdk-17/lib"
+scripts/run.sh
 ```
 
-The first command compiles the production app and checks the student and report models, the offline demo and photo validation. The second tests JavaFX registration, navigation, background work and sign-out. The last opens simplified fixture screens with in-memory data. Sign in with `student@example.invalid` and `demo`. No handoff files or Git snapshots are needed.
+The app starts in demo mode when neither a configuration file nor `DB_URL` is present. To check a configured database connection without starting JavaFX, run `java -cp 'lib/*' core/model/Database.java`.
 
-For headless shell checks, set `MONOCLE_JAR` to a JavaFX 17 compatible TestFX Monocle jar. Set `JAVA` and `JAVAC` to select a specific JDK.
+### Tests
 
-See the [database setup guide](sql/SETUP.md) and [integration checks](tests/INTEGRATION.md) for provisioning and testing.
+| Command | Coverage |
+|---|---|
+| `scripts/test.sh` | Production build, student and report models, photo validation, offline demo and bundled resources |
+| `scripts/test-prep.sh` | JavaFX registration, navigation, background work and sign-out |
+| `scripts/run.sh prep` | Simplified in-memory fixture screens with `student@example.invalid` and `demo` |
 
-### Configure and check the database connection
+For headless JavaFX tests, set `MONOCLE_JAR` to a compatible TestFX Monocle jar. Use `JAVA` and `JAVAC` to select a JDK. See the [integration checks](tests/INTEGRATION.md) for database and photo upload tests.
 
-1. In the Supabase dashboard, open **Connect** and select **Session pooler**. Use the displayed host and the restricted login `sit_app.<project-ref>`. Keep the administrator login separate for setup and staff provisioning. [Supabase connection guide](https://supabase.com/docs/guides/database/connecting-to-postgres)
-2. From the project root, copy `.env.example` to `.env` if you haven't created it yet. Fill in `DB_URL`, `DB_USER`, and `DB_PASSWORD` using the example format. Keep the database password in `DB_PASSWORD` and keep `.env` local. The file uses Java properties syntax. Exported environment variables take precedence.
-3. From the project root, run the read-only connection check. It uses the PostgreSQL JDBC JAR in `lib/` and doesn't need JavaFX.
+### Build a desktop package
 
-   ```sh
-   java -cp 'lib/*' core/model/Database.java
-   ```
+Install a full JDK 21 with `jpackage`, Python 3.10 or later, and curl. Run `python3 scripts/package.py` on Linux or macOS, or `py -3 scripts/package.py` on Windows.
 
-   A successful check prints `PostgreSQL connection OK.`. In application code, use `Database.connect()` inside a try-with-resources block to close the connection after use.
+The [packaging script](scripts/package.py) verifies the checksum of the Azul Zulu 17 runtime with JavaFX, compiles the app, runs the model, photo and offline tests, and writes a native archive to `dist/`. The [GitHub workflow](.github/workflows/desktop.yml) builds on all four target systems.
+
+## Project structure
+
+| Package | Responsibility |
+|---|---|
+| [core.model](core/model) | Users, staff permissions, item types, validation, search and the JDBC connection |
+| [core.accounts](core/accounts) | Registration, password hashing, sign-in, account storage and profile screens |
+| [core.reports](core/reports) | Report storage, feed filters and Supabase photo transfers |
+| [core.reportui](core/reportui) | Lost and found forms, details and photo display |
+| [core.staff](core/staff) | Staff provisioning |
+| [core.app](core/app) | Launchers, navigation, background operations, service adapters and offline demo |
+
+### Object-oriented design
+
+- **Abstraction and inheritance.** `Student` and `Staff` extend `User`. `LostItem` and `FoundItem` extend `Item`. The model classes are independent of JavaFX.
+- **Polymorphism.** The feed works with `Item` objects. Each subtype supplies its own `getReportType()` and `getStatusSummary()`. Each user subtype implements `getDisplayBadge()`.
+- **Encapsulation.** `Item.markAsResolved(User actor)` checks permissions before changing state. IDs and creation times stay fixed. Setters validate required fields.
+- **Construction and composition.** A new report takes a snapshot of the reporter’s ID, name, and contact details. Overloaded constructors restore saved records or provide defaults such as off-campus residence.
 
 ## Team
 
+**CS2010 · Object-Oriented Programming · Fall 2026 · Group 7**
+Department of Artificial Intelligence, Shaggar Institute of Technology
+
 | Name | Student ID | Contribution |
 |---|---|---|
-| Sarda Amin Kedir | SIT-ST-2029-00212 | `Item.java`: abstract item model, reporter composition, resolve permissions, search filtering |
-| Eman Ahmed Suliman | SIT-ST-2029-00031 | `Student.java`: student accounts and dorm details |
-| Natnael Dessalegn Eba | SIT-ST-2029-00091 | `Staff.java`: staff accounts and retrieval approval rights |
-| Elias Mengie Nigatie | SIT-ST-2029-00045 | `LostItem.java` and `FoundItem.java`: lost and found item types |
-| Eyosyas Guush Gebreweld | SIT-ST-2029-00123 | Backend developer. Implemented the shared `User` model and its field validation, and configured and documented the Supabase PostgreSQL connection via JDBC. |
-
-## Course
-
-CS2010: Object-Oriented Programming, Fall 2026
-Department of Artificial Intelligence, Shaggar Institute of Technology
+| Sarda Amin Kedir | SIT-ST-2029-00212 | Item model, resolution permissions, search, report repository and feed |
+| Eman Ahmed Suliman | SIT-ST-2029-00031 | Student accounts, registration, authentication and profile screens |
+| Natnael Dessalegn Eba | SIT-ST-2029-00091 | Staff model, provisioning, database schema and permissions |
+| Elias Mengie Nigatie | SIT-ST-2029-00045 | Lost and found item types, report forms and detail screens |
+| Eyosyas Guush Gebreweld | SIT-ST-2029-00123 | Shared user model, JDBC connection, app integration, photo uploads and desktop packaging |
