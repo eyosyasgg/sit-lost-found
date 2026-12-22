@@ -30,7 +30,7 @@ fi
 
 mkdir -p "$scratch/classes"
 "${JAVAC:-javac}" --release 17 --module-path "$JAVAFX_LIB" --add-modules javafx.controls \
-    -cp "${jdbc[0]}" -d "$scratch/classes" "${sources[@]}"
+    -cp "lib/*" -d "$scratch/classes" "${sources[@]}"
 cp core/app/app.css "$scratch/classes/core/app/"
 cp core/reportui/demo-items.png "$scratch/classes/core/reportui/"
 rm -rf -- "build/$mode"

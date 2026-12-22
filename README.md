@@ -8,10 +8,14 @@ A JavaFX desktop app for students and staff at **Shaggar Institute of Technology
 
 | Platform | Download | Launch |
 |---|---|---|
-| Windows x64 | [Windows ZIP · 88 MiB](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.0.0/SITLostFound-windows-x64.zip) | Select **Extract All**, open the `SITLostFound` folder, and double-click `SITLostFound.exe`. |
-| Linux x64 with GTK 3 | [Linux tar.gz · 98 MiB](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.0.0/SITLostFound-linux-x64.tar.gz) | From the extraction directory, run `./SITLostFound/bin/SITLostFound`. |
+| Windows x64 | [Windows ZIP](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.1.0/SITLostFound-windows-x64.zip) | Select **Extract All**, open the `SITLostFound` folder, and double-click `SITLostFound.exe`. |
+| Linux x64 with GTK 3 | [Linux tar.gz](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.1.0/SITLostFound-linux-x64.tar.gz) | From the extraction directory, run `./SITLostFound/bin/SITLostFound`. |
 
-[Release notes](https://github.com/eyosyasgg/sit-lost-found/releases/tag/v1.0.0) · [SHA-256 checksums](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.0.0/SHA256SUMS) · [All releases](https://github.com/eyosyasgg/sit-lost-found/releases)
+[Release notes](https://github.com/eyosyasgg/sit-lost-found/releases/tag/v1.1.0) · [SHA-256 checksums](https://github.com/eyosyasgg/sit-lost-found/releases/download/v1.1.0/SHA256SUMS) · [All releases](https://github.com/eyosyasgg/sit-lost-found/releases)
+
+**First launch** — Connect to the internet. Choose **Create a student account** and use a password of at least 12 characters, or sign in with your existing Lost & Found email and password. You don’t need an `.env` file, Java installation, or database access. If you have version 1.0, extract the new version into a separate folder. Offline accounts do not carry over.
+
+**Privacy** — Anyone can register. The app does not verify email addresses or student IDs. Your reports share your name, phone number and Telegram handle with signed-in users. Avoid sensitive details in photos and confirm ownership in person.
 
 These builds are unsigned. If your system blocks the app, use the [source instructions](#run-from-source) or ask your administrator.
 
@@ -37,7 +41,7 @@ Sign in to GitHub, open [Desktop packages](https://github.com/eyosyasgg/sit-lost
 
 ## Try the offline demo
 
-On first launch, select **Sign in** with the prefilled account. The demo includes **21 illustrated reports** and works without a database or internet connection. Use sample information. Changes reset when you close the app.
+For a local demo, launch the executable with `--demo` or run `scripts/run.sh demo` from source. Then select **Sign in** with the prefilled account. The demo includes **21 illustrated reports** and works without a database or internet connection. Use sample information. Changes reset when you close the app.
 
 | Demo email | Demo password |
 |---|---|
@@ -49,25 +53,11 @@ On first launch, select **Sign in** with the prefilled account. The demo include
 2. **File a report.** Choose lost or found, enter the item details, and optionally attach a JPEG or PNG up to 5 MB or paste a photo link. You can flag a lost item as urgent. For a found item, add a drop-off location and a question you can ask the owner.
 3. **Arrange a return.** Open a report for the reporter’s contact details. Verify ownership in person. The app lets the reporter or a staff member with retrieval approval mark the item as resolved.
 
-## Connected mode
+## Backend setup for maintainers
 
-For shared, persistent reports, configure a trusted workstation with PostgreSQL. The desktop app connects directly to the database. Anyone with the database credentials can access shared data outside the UI. Keep credentials private and use an authenticated backend before distributing live access to untrusted clients.
+The desktop uses [CampusApi](core/app/CampusApi.java) and the [sit-api function](supabase/functions/sit-api/index.ts). Only the backend has privileged credentials. The app holds its session in memory. Sessions expire after 12 hours. Sign-out requests revocation. Staff accounts are provisioned through the [staff CLI](core/staff/StaffProvisioner.java).
 
-1. Follow the [database setup guide](sql/SETUP.md) to create the tables, restricted `sit_app` role, grants and indexes. For Supabase, use the [session pooler](https://supabase.com/docs/guides/database/connecting-to-postgres) with the login `sit_app.<project-ref>`.
-2. Copy the appropriate template to the location below. Create the parent directory if needed.
-
-   | Installation | Template | Configuration file |
-   |---|---|---|
-   | Windows package | `config.example` | `%USERPROFILE%\SITLostFound\.env` |
-   | Linux or macOS package | `config.example` | `~/SITLostFound/.env` |
-   | Source checkout | [`.env.example`](.env.example) | `.env` in the repository root |
-
-3. Fill in `DB_URL`, `DB_USER`, and `DB_PASSWORD`. The file uses Java properties syntax. Environment variables override file values. Keep the password out of the URL. Never share a configured `.env` or use an administrator login in the desktop app.
-4. Restart the app and register a student account with a password of at least 12 characters. The demo login only works offline. Staff accounts are provisioned separately using the [staff CLI](core/staff/StaffProvisioner.java).
-
-### Optional Supabase photo storage
-
-Create a private bucket named `sit-report-photos`. Limit uploads to 5 MB and allow `image/jpeg` and `image/png`. After the four database scripts, run [05_report_photos.sql](sql/05_report_photos.sql) as the administrator. Set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` for that project in your configuration file. Keep secret and service-role keys out of the app. Skip this step on standalone PostgreSQL and use photo links instead.
+To host a separate deployment, follow [database setup](sql/SETUP.md) and create a private `sit-report-photos` bucket allowing JPEG and PNG up to 5 MB. Apply [05_report_photos.sql](sql/05_report_photos.sql) and [06_desktop_api.sql](sql/06_desktop_api.sql) as administrator. Deploy `sit-api` with [gateway verification enabled](supabase/config.toml). Replace the public anon JWT in CampusApi and the public project URL and publishable key in [PhotoStorage](core/reports/PhotoStorage.java) before rebuilding. Keep service-role and database secrets off student computers.
 
 The app reserves a random object name for ten minutes, checks the image dimensions and type, and re-encodes the pixels without file metadata. Uploads appear in the feed and detail view. External links open only when clicked. Anyone with the publishable key and exact object path can also retrieve an image. Keep sensitive details and ownership answers out of photos. A failed save triggers cleanup, but an interrupted transfer can leave an unlinked file for the bucket administrator to review.
 
@@ -82,7 +72,7 @@ export JAVAFX_LIB="/path/to/javafx-sdk-17/lib"
 scripts/run.sh
 ```
 
-The app starts in demo mode when neither a configuration file nor `DB_URL` is present. To check a configured database connection without starting JavaFX, run `java -cp 'lib/*' core/model/Database.java`.
+The default connects to the shared campus service. For a trusted development machine only, use `scripts/run.sh jdbc` with a restricted database login in a local copy of [the environment template](.env.example) named `.env`. To check a configured database connection without starting JavaFX, run `java -cp 'lib/*' core/model/Database.java`.
 
 ### Tests
 

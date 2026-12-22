@@ -77,6 +77,7 @@ public final class AppShell implements AutoCloseable {
     }
 
     private void signIn(String message) {
+        if (user != null) worker.execute(accounts::signOut);
         user = null;
         sessionFeed = null;
         session++;
@@ -103,7 +104,8 @@ public final class AppShell implements AutoCloseable {
                 } else {
                     showFormResult("Email or password is incorrect.");
                 }
-            }, failure -> showFormResult("Sign-in failed. Try again."));
+            }, failure -> showFormResult(failure instanceof IllegalArgumentException
+                    ? "Check your email and password." : "Sign-in failed. Check your connection and try again."));
         }, () -> {
             if (available(origin)) {
                 register();
@@ -284,7 +286,15 @@ public final class AppShell implements AutoCloseable {
                 Platform.runLater(() -> {
                     if (current(origin)) {
                         busy = false;
-                        onFailure.accept(failure);
+                        if (failure instanceof SQLException sql && "28000".equals(sql.getSQLState())) {
+                            signIn("Session expired. Please sign in again.");
+                        } else if (failure instanceof SQLException sql && "S0429".equals(sql.getSQLState())) {
+                            String message = "Too many requests. Try again in 10 minutes.";
+                            if (displayedForm != null) showFormResult(message);
+                            else showStatus(message);
+                        } else {
+                            onFailure.accept(failure);
+                        }
                     }
                 });
             }
@@ -294,6 +304,7 @@ public final class AppShell implements AutoCloseable {
     @Override
     public void close() {
         closed = true;
+        if (user != null) worker.execute(accounts::signOut);
         user = null;
         sessionFeed = null;
         worker.shutdown();

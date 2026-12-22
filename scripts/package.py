@@ -59,13 +59,15 @@ def build(home, work):
     java = home / "bin" / ("java.exe" if os.name == "nt" else "java")
     sources = sorted((ROOT / "core").glob("*/*.java"))
     run("javac", "-encoding", "UTF-8", "--system", home, "-source", "17", "-target", "17",
-        "--add-modules", "javafx.controls", "-d", classes, *sources)
+        "--add-modules", "javafx.controls", "-cp", ROOT / "lib/*", "-d", classes, *sources)
     for asset in ("core/app/app.css", "core/reportui/demo-items.png"):
         shutil.copy2(ROOT / asset, classes / asset)
     driver, = (ROOT / "lib").glob("postgresql-*.jar")
+    gson, = (ROOT / "lib").glob("gson-*.jar")
+    shutil.copy2(gson, inputs)
     shutil.copy2(driver, inputs)
     manifest = work / "MANIFEST.MF"
-    manifest.write_text(f"Main-Class: core.app.Launcher\nClass-Path: {driver.name}\n", encoding="ascii")
+    manifest.write_text(f"Main-Class: core.app.Launcher\nClass-Path: {driver.name} {gson.name}\n", encoding="ascii")
     jar = inputs / "SITLostFound.jar"
     run("jar", "--create", "--file", jar, "--manifest", manifest, "-C", classes, ".")
     checks = work / "checks"
@@ -93,11 +95,11 @@ def main():
         bundle = work / "bundle"
         bundle.mkdir()
         run("jpackage", "--type", "app-image", "--dest", bundle, "--name", NAME,
-            "--app-version", "1.0.0", "--vendor", "SIT Group 7", "--runtime-image", home,
+            "--app-version", "1.1.0", "--vendor", "SIT Group 7", "--runtime-image", home,
             "--input", inputs, "--main-jar", NAME + ".jar", "--main-class", "core.app.Launcher",
             "--java-options", "--add-modules=javafx.controls")
         shutil.copy2(ROOT / "packaging/START-HERE.txt", bundle)
-        shutil.copy2(ROOT / ".env.example", bundle / "config.example")
+        shutil.copy2(ROOT / "lib/GSON-LICENSE.txt", bundle)
         filename = NAME + "-" + target
         if os_name == "windows":
             result = Path(shutil.make_archive(str(out / filename), "zip", bundle))

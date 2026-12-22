@@ -23,6 +23,8 @@ public final class AppPorts {
                                   String dormBlock, int dormNumber) {}
 
     public interface Accounts {
+        default void signOut() {}
+
         Optional<User> signIn(String email, char[] password) throws SQLException;
 
         void registerStudent(String fullName, String email, char[] password,

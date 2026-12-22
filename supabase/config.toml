@@ -1,0 +1,4 @@
+[functions.sit-api]
+# The desktop has its own student/staff accounts. Protected operations check
+# opaque, expiring sessions in the database instead of Supabase Auth JWTs.
+verify_jwt = true

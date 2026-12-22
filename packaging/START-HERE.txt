@@ -1,4 +1,4 @@
-SIT Lost & Found 1.0
+SIT Lost & Found 1.1.0
 
 Extract the whole archive first. Keep the launcher, app and runtime together.
 No Java installation is needed.
@@ -11,20 +11,13 @@ These builds are unsigned. Only run software from a source you trust.
 Linux needs GTK 3. If the desktop blocks the app, use the source build
 instructions in the repository README or ask the person who supplied it.
 
-Offline demo
-Select Sign in with the prefilled details. Try searching for "Library",
-file a report, attach a photo and mark a report resolved. Nothing is saved
-after exit. Use sample information only. After signing out you can return
-with hana@example.invalid and campus-demo-1.
+Connect to the internet and choose Create a student account, or sign in
+with your existing Lost & Found account. No configuration file is needed.
+Use at least 12 characters for your password. Email and student IDs are
+not verified. Anyone can register. When you file a report, signed-in users
+can see your name, phone and Telegram. Avoid sensitive details in photos.
 
-Connected mode for trusted project operators
-Create a folder called SITLostFound inside your home folder. Copy the
-included config.example to a file named .env inside that folder.
-Fill in your own restricted database settings, then reopen the app.
-Use the optional Storage settings for direct photo uploads.
-The example is a template. It contains no working access credentials.
-
-Do not distribute a configured .env or give database access to end users.
-See the repository README for database setup and the limits of this model.
+The old offline demo login only works when launched with --demo.
+To upgrade from 1.0, extract the new archive into a separate folder.
 
 https://github.com/eyosyasgg/sit-lost-found

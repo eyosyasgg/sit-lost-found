@@ -63,15 +63,33 @@ public final class PhotoStorage {
     }
 
     public String upload(Path path) throws IOException, SQLException {
-        PhotoFile file = PhotoFile.read(path);
-        String ref;
+        return upload(path, PhotoStorage::reserveJdbc);
+    }
+
+    private static String reserveJdbc(String extension) throws SQLException {
         try (var c = Database.connect(); var stmt = c.prepareStatement("SELECT sit.reserve_photo(?)")) {
-            stmt.setString(1, file.extension());
+            stmt.setString(1, extension);
             try (var row = stmt.executeQuery()) {
                 if (!row.next()) throw new SQLException("No upload reserved.");
-                ref = PREFIX + row.getString(1);
+                return row.getString(1);
             }
         }
+    }
+
+    @FunctionalInterface
+    public interface Reservation {
+        String reserve(String extension) throws SQLException;
+    }
+
+    public static final String CAMPUS_URL = "https://lydcotjjoxehplwcntrr.supabase.co";
+
+    public static PhotoStorage campus() {
+        return new PhotoStorage(CAMPUS_URL, "sb_publishable_8VuIZIwru8TZPPI4Q3boPw_uMUgI3ZA");
+    }
+
+    public String upload(Path path, Reservation reservation) throws IOException, SQLException {
+        PhotoFile file = PhotoFile.read(path);
+        String ref = PREFIX + reservation.reserve(file.extension());
         var req = request(ref, false).header("Content-Type", file.extension().equals("jpg") ? "image/jpeg" : "image/png")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(file.bytes())).build();
         send(req, HttpResponse.BodyHandlers.discarding());

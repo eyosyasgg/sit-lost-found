@@ -35,6 +35,12 @@ public final class ReportPhotos {
 
     private ReportPhotos() {}
 
+    private static volatile boolean configuredStorage;
+
+    public static void useConfiguredStorage(boolean enabled) {
+        configuredStorage = enabled;
+    }
+
     public static Node picture(Item item, int size) {
         Image local = LOCAL.get(item);
         if (local != null) {
@@ -74,7 +80,7 @@ public final class ReportPhotos {
 
     private static Image load(String ref) {
         try {
-            byte[] bytes = PhotoStorage.configured().download(ref);
+            byte[] bytes = (configuredStorage ? PhotoStorage.configured() : PhotoStorage.campus()).download(ref);
             Image image = new Image(new ByteArrayInputStream(bytes), 640, 640, true, true);
             if (image.isError()) throw new IOException("Cannot decode photo.");
             return image;

@@ -66,7 +66,7 @@ public class AccountView {
         focusLater(email);
 
         return buildForm(title("SIT Lost & Found"), line(demoEmail.isEmpty()
-                ? "Sign in with your campus account" : "Offline demo · Select Sign in to explore. Changes reset when you close the app."), email, password, submit, newMessage(),
+                ? "Sign in or create a Lost & Found account" : "Offline demo · Select Sign in to explore. Changes reset when you close the app."), email, password, submit, newMessage(),
                 link("Create a student account", onRegister));
     }
 
@@ -116,7 +116,9 @@ public class AccountView {
         retryField = password;
         focusLater(fullName);
 
-        return buildForm(title("Create a student account"), fullName, email, password, phone,
+        return buildForm(title("Create a student account"),
+                line("Anyone can register. When you report an item, signed-in users can see your name, phone and Telegram."),
+                fullName, email, password, phone,
                 telegram, studentId, dormBlock, dormNumber, submit, newMessage(),
                 link("Back to sign in", onSignIn));
     }

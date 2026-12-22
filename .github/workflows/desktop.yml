@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v1.1.0']
     paths:
       - '.github/workflows/desktop.yml'
       - 'core/**'
@@ -42,3 +43,34 @@ jobs:
           path: dist/*
           if-no-files-found: error
           compression-level: 0
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.1.0'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: SITLostFound-windows-2022
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: SITLostFound-ubuntu-22.04
+          path: release
+      - name: Publish verified desktop archives
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          unzip -tq SITLostFound-windows-x64.zip
+          tar -tzf SITLostFound-linux-x64.tar.gz > /dev/null
+          sha256sum SITLostFound-windows-x64.zip SITLostFound-linux-x64.tar.gz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --latest \
+            --title "SIT Lost & Found 1.1.0 – Shared campus accounts" \
+            --notes-file ../packaging/RELEASE.md SITLostFound-windows-x64.zip SITLostFound-linux-x64.tar.gz SHA256SUMS
