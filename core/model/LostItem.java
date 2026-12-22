@@ -62,11 +62,9 @@ public class LostItem extends Item {
         return lastSeenTime;
     }
 
+    /** The last seen time is optional: null or blank resets it to "Not specified". */
     public void setLastSeenTime(String lastSeenTime) {
-        if (lastSeenTime == null || lastSeenTime.trim().isEmpty()) {
-            throw new IllegalArgumentException("Last seen time must not be blank.");
-        }
-        this.lastSeenTime = lastSeenTime.trim();
+        this.lastSeenTime = normalizeLastSeenTime(lastSeenTime);
     }
 
     public boolean isUrgent() {
@@ -87,8 +85,12 @@ public class LostItem extends Item {
     @Override
     public String getStatusSummary() {
         String prefix = isUrgent ? "[URGENT] " : "";
-        return prefix + "Last seen at " + getLocation()
-                + " around " + lastSeenTime
+        String status = isResolved() ? "Resolved" : "Open";
+        String when = DEFAULT_LAST_SEEN_TIME.equals(lastSeenTime)
+                ? "time not specified"
+                : "around " + lastSeenTime;
+        return prefix + "Status: " + status + " | Last seen at " + getLocation()
+                + ", " + when
                 + " | Contact: " + getReporterContactInfo();
     }
 
