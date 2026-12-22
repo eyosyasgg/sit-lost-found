@@ -2,13 +2,11 @@ package core.model;
 
 public class Staff extends User {
 
-    // Staff-specific attributes
     private String staffRole;
-    private boolean canApproveRetrieval;
+    private final boolean canApproveRetrieval;
 
 
-    // Standard constructor
-    // Retrieval approval is false by default.
+    // Standard constructor: approval permission defaults to false.
     public Staff(String fullName, String email,
                  String passwordHashString, String phoneNumber,
                  String telegramTag, String staffRole) {
@@ -18,8 +16,7 @@ public class Staff extends User {
     }
 
 
-    // Full constructor
-    // Allows retrieval approval to be explicitly specified.
+    // Full constructor: allows an explicit approval permission.
     public Staff(String fullName, String email,
                  String passwordHashString, String phoneNumber,
                  String telegramTag, String staffRole,
@@ -33,8 +30,7 @@ public class Staff extends User {
     }
 
 
-    // Reconstruction constructor
-    // Used when retrieving an existing staff member from a database.
+    // Reconstruction constructor: preserves the original database ID.
     public Staff(String id, String fullName, String email,
                  String passwordHashString, String phoneNumber,
                  String telegramTag, String staffRole,
@@ -54,12 +50,12 @@ public class Staff extends User {
     }
 
 
-    // Changes the staff role after validating it.
+    // Updates the staff role after validation.
     public void setStaffRole(String staffRole) {
 
         if (staffRole == null || staffRole.isBlank()) {
             throw new IllegalArgumentException(
-                "Staff role cannot be null or blank."
+                    "Staff role cannot be null or blank."
             );
         }
 
@@ -67,19 +63,13 @@ public class Staff extends User {
     }
 
 
-    // Returns whether the staff member can approve retrievals.
+    // Returns the retrieval approval permission.
     public boolean canApproveRetrieval() {
         return canApproveRetrieval;
     }
 
 
-    // Changes the retrieval approval permission.
-    public void setCanApproveRetrieval(boolean canApproveRetrieval) {
-        this.canApproveRetrieval = canApproveRetrieval;
-    }
-
-
-    // Returns a badge that distinguishes verified security staff.
+    // Returns the staff display badge.
     @Override
     public String getDisplayBadge() {
 
@@ -93,7 +83,7 @@ public class Staff extends User {
     }
 
 
-    // Returns the staff information as a String.
+    // Returns staff information as a String.
     @Override
     public String toString() {
 
