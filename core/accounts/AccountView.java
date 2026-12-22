@@ -1,5 +1,7 @@
 package core.accounts;
 
+import core.model.Student;
+import core.model.User;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -96,6 +98,34 @@ public class AccountView {
         return buildForm(title("Create a student account"), fullName, email, password, phone,
                 telegram, studentId, dormBlock, dormNumber, submit, newMessage(),
                 link("Back to sign in", onSignIn));
+    }
+
+    public Parent profile(User user) {
+        if (user == null) {
+            throw new IllegalArgumentException("A user is required.");
+        }
+        form = null;
+        messageLabel = null;
+        retryField = null;
+
+        VBox panel = new VBox(10, title(user.getFullName()),
+                line(user.getDisplayBadge()),
+                line(user.getFormattedContactInfo()));
+        if (user instanceof Student student) {
+            boolean offCampus = student.getDormBlock().equalsIgnoreCase("Off-Campus");
+            panel.getChildren().add(line(offCampus ? "Residence: Off-Campus"
+                    : "Dorm: " + student.getDormBlock() + ", Room " + student.getDormNumber()));
+        }
+        panel.setPadding(new Insets(24));
+        panel.setAlignment(Pos.CENTER_LEFT);
+        panel.setMaxWidth(360);
+        return panel;
+    }
+
+    private static Label line(String text) {
+        Label label = new Label(text);
+        label.setWrapText(true);
+        return label;
     }
 
     public void setBusy(boolean busy) {
