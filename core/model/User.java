@@ -1,9 +1,10 @@
 package core.model;
 
+import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
 
-public class User {
+public abstract class User {
     private final String id;
     private String fullName;
     private String email;
@@ -13,33 +14,26 @@ public class User {
     
     public User(String fullName, String email,
                 String passwordHashString, String phoneNumber, String telegramTag) {
-        
-        this.id = UUID.randomUUID().toString();
+        this(UUID.randomUUID().toString(), fullName, email,
+                passwordHashString, phoneNumber, telegramTag);
+    }
+
+    // Reconstruction constructor: keeps the saved id
+    protected User(String id, String fullName, String email,
+                   String passwordHashString, String phoneNumber, String telegramTag) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("User id is required.");
+        }
+        this.id = id.trim();
         setFullName(fullName);
         setEmail(email);
         setPasswordHashString(passwordHashString);
         setPhoneNumber(phoneNumber);
         setTelegramTag(telegramTag);
     }
-//Added to complete the staff.java
-    public User(String id, String fullName, String email,
-            String passwordHashString, String phoneNumber, String telegramTag) {
 
-    if (id == null || id.isBlank()) {
-        throw new IllegalArgumentException("User ID is required.");
-    }
+    public abstract String getDisplayBadge();
 
-    this.id = id;
-    setFullName(fullName);
-    setEmail(email);
-    setPasswordHashString(passwordHashString);
-    setPhoneNumber(phoneNumber);
-    setTelegramTag(telegramTag);
-}
-//Added to complete the staff.java
-public String getDisplayBadge() {
-    return "User";
-}
     public String getId() {
         return id;
     }
@@ -76,7 +70,7 @@ public String getDisplayBadge() {
         if (email == null || email.isBlank() || !email.contains("@")) {
             throw new IllegalArgumentException("A valid email is required.");
         }
-        this.email = email.trim().toLowerCase();
+        this.email = email.trim().toLowerCase(Locale.ROOT);
     }
 
     public void setPasswordHashString(String passwordHashString) {
@@ -117,6 +111,7 @@ public String getDisplayBadge() {
     }
 
     @Override public String toString() {
-        return fullName + " (" + email + ") - " + getFormattedContactInfo();
+        return fullName + " (" + email + ") - " +
+        getFormattedContactInfo();
     }
 }
