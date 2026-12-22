@@ -1,0 +1,44 @@
+name: Desktop packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/desktop.yml'
+      - 'core/**'
+      - 'lib/**'
+      - 'packaging/**'
+      - 'testing/**'
+      - 'scripts/package.py'
+      - '.env.example'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile, test and build native launcher
+        run: python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SITLostFound-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0

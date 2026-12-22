@@ -11,11 +11,14 @@ public final class SitApp extends Application {
     private AppShell shell;
 
     @Override
-    public void start(Stage stage) {
-        AccountService accounts = new AccountService(new AccountRepository());
-        shell = new AppShell(new AccountAdapter(accounts), new ReportAdapter(new ReportRepository()),
-                new ViewAdapter(), getHostServices()::showDocument);
-        stage.setTitle("SIT Campus Lost & Found");
+    public void start(Stage stage) throws java.sql.SQLException {
+        boolean demo = (getParameters() != null && getParameters().getRaw().contains("--demo"))
+                || (java.nio.file.Files.notExists(core.model.Database.configPath()) && System.getenv("DB_URL") == null);
+        OfflineDemo offline = demo ? new OfflineDemo() : null;
+        AccountService accounts = new AccountService(demo ? offline : new AccountRepository());
+        shell = new AppShell(new AccountAdapter(accounts), demo ? offline : new ReportAdapter(new ReportRepository()),
+                new ViewAdapter(demo), getHostServices()::showDocument);
+        stage.setTitle("SIT Campus Lost & Found" + (demo ? " — Offline demo (changes reset on exit)" : ""));
         Scene scene = new Scene(shell.node(), 880, 700);
         scene.getStylesheets().add(SitApp.class.getResource("app.css").toExternalForm());
         stage.setScene(scene);

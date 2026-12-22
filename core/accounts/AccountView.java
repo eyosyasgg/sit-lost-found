@@ -32,6 +32,11 @@ public class AccountView {
     private boolean busy;
 
     public Parent signIn(Consumer<SignInRequest> onSubmit, Runnable onRegister) {
+        return signIn(onSubmit, onRegister, "", "");
+    }
+
+    public Parent signIn(Consumer<SignInRequest> onSubmit, Runnable onRegister,
+                         String demoEmail, String demoPassword) {
         if (onSubmit == null || onRegister == null) {
             throw new IllegalArgumentException("Sign-in callbacks are required.");
         }
@@ -39,6 +44,8 @@ public class AccountView {
         TextField email = field("Email");
         PasswordField password = passwordField();
 
+        email.setText(demoEmail);
+        password.setText(demoPassword);
         Button submit = submitButton("Sign in");
         submit.setOnAction(event -> {
             if (busy) {
@@ -58,7 +65,8 @@ public class AccountView {
         retryField = password;
         focusLater(email);
 
-        return buildForm(title("SIT Lost & Found"), line("Sign in with your campus account"), email, password, submit, newMessage(),
+        return buildForm(title("SIT Lost & Found"), line(demoEmail.isEmpty()
+                ? "Sign in with your campus account" : "Offline demo · Select Sign in to explore. Changes reset when you close the app."), email, password, submit, newMessage(),
                 link("Create a student account", onRegister));
     }
 

@@ -25,9 +25,25 @@ public final class ReportPhotos {
     // Accessed on the JavaFX thread. Share in-flight fetches between recycled cells and details.
     private static final LinkedHashMap<String, CompletableFuture<Image>> CACHE = new LinkedHashMap<>();
 
+    private static final java.util.Map<Item, Image> LOCAL =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static void attachLocal(Item item, java.nio.file.Path file) throws IOException {
+        byte[] data = core.reports.PhotoFile.preview(file);
+        LOCAL.put(item, new Image(new ByteArrayInputStream(data), 640, 640, true, true));
+    }
+
     private ReportPhotos() {}
 
     public static Node picture(Item item, int size) {
+        Image local = LOCAL.get(item);
+        if (local != null) {
+            ImageView view = new ImageView(local);
+            view.setFitWidth(size);
+            view.setFitHeight(size);
+            view.setPreserveRatio(true);
+            return view;
+        }
         String ref = item.getImageUrl();
         if (!PhotoStorage.isPhoto(ref)) return DemoPhotos.picture(item, size);
 

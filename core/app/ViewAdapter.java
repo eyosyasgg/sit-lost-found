@@ -15,11 +15,18 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 final class ViewAdapter implements Views {
+    private final boolean demo;
+
+    ViewAdapter(boolean demo) {
+        this.demo = demo;
+    }
+
     @Override
     public Form signIn(Consumer<SignInRequest> submit, Runnable register) {
         AccountView view = new AccountView();
         Parent node = view.signIn(request -> submit.accept(
-                new SignInRequest(request.email(), request.password())), register);
+                new SignInRequest(request.email(), request.password())), register,
+                demo ? OfflineDemo.EMAIL : "", demo ? OfflineDemo.PASSWORD : "");
         return new BoundForm(node, view::setBusy, view::showMessage);
     }
 

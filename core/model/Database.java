@@ -13,10 +13,14 @@ public final class Database {
     private Database() {
     }
 
+    public static Path configPath() {
+        return Path.of(System.getProperty("sit.config", ".env"));
+    }
+
     /** Opens a PostgreSQL connection. The caller owns and closes it. */
     public static Connection connect() throws SQLException {
         Properties fileSettings = new Properties();
-        try (var reader = Files.newBufferedReader(Path.of(".env"))) {
+        try (var reader = Files.newBufferedReader(configPath())) {
             fileSettings.load(reader);
         } catch (NoSuchFileException ignored) {
             // Environment variables can supply all settings.

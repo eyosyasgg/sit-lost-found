@@ -6,6 +6,33 @@ This is the final group project for **CS2010: Object-Oriented Programming** (Fal
 
 ---
 
+## Download and run
+
+Open [Desktop packages](https://github.com/eyosyasgg/sit-lost-found/actions/workflows/desktop.yml), select the latest successful run and download the artifact for your computer. GitHub requires sign-in to download run artifacts. Extract the outer ZIP and the archive inside it. Keep the extracted application folder together. Java and JavaFX are included.
+
+| Computer | Artifact suffix | Launch |
+|---|---|---|
+| Windows x64 | `windows-2022` | Double-click `SITLostFound/SITLostFound.exe` |
+| Linux x64 with GTK 3 | `ubuntu-22.04` | Run `./SITLostFound/bin/SITLostFound` |
+| Mac with Apple silicon | `macos-15` | Open `SITLostFound.app` |
+| Intel Mac | `macos-15-intel` | Open `SITLostFound.app` |
+
+These builds are unsigned. If your system blocks the app, use the source build below or ask your administrator. To share the app, send the whole platform archive. Do not send a configured `.env`.
+
+**Try it immediately.** With no configuration, select **Sign in** with the prefilled demo account. Explore 21 illustrated reports, try **Library** in search, file a report with a photo, or mark one resolved. All demo changes reset on exit. Use sample information only. The offline credentials are `hana@example.invalid` and `campus-demo-1`.
+
+**Connect a trusted workstation.** Copy the extracted `config.example` to `SITLostFound/.env` inside your home folder, then fill in the restricted database credentials and optional Storage settings below. On Windows the full path is `%USERPROFILE%\SITLostFound\.env`. On Linux and macOS it is `~/SITLostFound/.env`. Restart the app. Source builds read the repository's `.env` instead. Environment variables override file values. The live app connects directly to PostgreSQL, so anyone with these credentials can access shared data outside the UI. For a public deployment put database access behind an authenticated backend.
+
+## Build an executable from source
+
+On a supported computer install a full JDK 21 with `jpackage`, Python 3.10 or later, and curl. From the repository root run:
+
+```sh
+python3 scripts/package.py
+```
+
+On Windows use `py -3 scripts/package.py`. The script downloads a checksum-pinned Azul Zulu 17 runtime with JavaFX, compiles the project, runs the model, photo and offline tests, and writes a native application archive to `dist/`. Runtime license files are included. The [desktop workflow](.github/workflows/desktop.yml) builds the same archives on all four systems. If a run has expired, a maintainer can run the workflow again.
+
 ## Why we built this
 
 When something goes missing on campus, finding it usually means asking around, checking different offices, and hoping someone remembers seeing it. Our goal is to put all of that in one place. If you lose something, you post it. If you find something, you post that too. Anyone can search the listings, and once an item is back with its owner, the post gets closed.
@@ -74,13 +101,13 @@ We tried to make each concept do real work rather than appear just for the sake 
 
 A small example of how these fit together is `Item.markAsResolved(User actor)`. It accepts any `User`, but only lets the call through if that user is the original reporter, or is a `Staff` member whose `canApproveRetrieval()` returns `true`. Anyone else gets a `SecurityException`.
 
-## Getting started
+## Run from source
 
-Use JDK 17, JavaFX 17, Git and Bash. Run the scripts from the project root. Set `JAVAFX_LIB` to the JavaFX SDK's `lib` directory or put the JavaFX jars for your platform in `build/javafx17/`.
+For development use JDK 17 or later, JavaFX 17, Git and Bash. Run the scripts from the project root. Set `JAVAFX_LIB` to the JavaFX SDK's `lib` directory or put the JavaFX jars for your platform in `build/javafx17/`.
 
 ### Run the app
 
-Configure the database below, then run `scripts/run.sh`. This builds the merged JavaFX screens from `core/` and starts the application. The older `preview` command now uses the same sources and database. Both modes persist changes.
+Configure the database below, then run `scripts/run.sh`. This builds the merged JavaFX screens from `core/` and starts the application. The older `preview` command now uses the same sources and database. With database settings, both modes persist changes. Without a config file or DB_URL, both use the offline demo.
 
 Create a student account with a password of at least 12 characters. Use **File a report** for lost or found items. The feed defaults to open reports. Choose **Resolved** or **All** to see closed reports.
 
@@ -92,7 +119,7 @@ For a new Supabase project, create a **private** bucket named `sit-report-photos
 
 The JDBC role reserves a random name for ten minutes. The app checks the file type and dimensions, re-encodes the pixels without metadata and saves a `sit-photo:` reference in `image_url`. Files are shared with everyone who can browse reports. Anyone with the publishable key and exact object path can also retrieve that image. Do not include sensitive details or answers to ownership questions. If a report insert fails, the app attempts to remove the unlinked upload. An interrupted transfer or failed cleanup can leave a file for the bucket administrator to review.
 
-### Test without a database
+### Developer checks without a database
 
 ```sh
 scripts/test.sh
@@ -100,7 +127,7 @@ scripts/test-prep.sh
 scripts/run.sh prep
 ```
 
-The first command compiles the production app and checks the student and report models and photo validation. The second tests JavaFX registration, navigation, background work and sign-out. The last opens simplified fixture screens with in-memory data. Sign in with `student@example.invalid` and `demo`. No handoff files or Git snapshots are needed.
+The first command compiles the production app and checks the student and report models, the offline demo and photo validation. The second tests JavaFX registration, navigation, background work and sign-out. The last opens simplified fixture screens with in-memory data. Sign in with `student@example.invalid` and `demo`. No handoff files or Git snapshots are needed.
 
 For headless shell checks, set `MONOCLE_JAR` to a JavaFX 17 compatible TestFX Monocle jar. Set `JAVA` and `JAVAC` to select a specific JDK.
 

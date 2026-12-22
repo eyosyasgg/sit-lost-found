@@ -7,7 +7,11 @@ import javax.imageio.ImageIO;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
 /** Limit both compressed bytes and decoded pixels before allocating a full raster. */
-record PhotoFile(String extension, byte[] bytes) {
+public record PhotoFile(String extension, byte[] bytes) {
+    public static byte[] preview(Path file) throws IOException {
+        return read(file).bytes();
+    }
+
     static final int LIMIT = 5 * 1024 * 1024;
 
     static PhotoFile read(Path file) throws IOException {

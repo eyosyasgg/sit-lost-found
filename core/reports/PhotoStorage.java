@@ -28,8 +28,8 @@ public final class PhotoStorage {
 
     public static PhotoStorage configured() throws IOException {
         Properties p = new Properties();
-        if (Files.exists(Path.of(".env"))) {
-            try (var in = Files.newBufferedReader(Path.of(".env"))) { p.load(in); }
+        if (Files.exists(Database.configPath())) {
+            try (var in = Files.newBufferedReader(Database.configPath())) { p.load(in); }
         }
         String url = System.getenv().getOrDefault("SUPABASE_URL", p.getProperty("SUPABASE_URL", "")).trim();
         String key = System.getenv().getOrDefault("SUPABASE_PUBLISHABLE_KEY",
